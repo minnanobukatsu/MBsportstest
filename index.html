@@ -845,9 +845,6 @@
           <label for="testDateInput" class="date-label">📅 テストのひづけ</label>
           <input id="testDateInput" type="date" class="date-input" />
         </div>
-        <button type="button" id="resetDataBtn" class="btn btn-secondary">
-          🔄 最初（0人）にもどす
-        </button>
       </div>
     </header>
 
@@ -2387,9 +2384,14 @@
                 <h2 class="section-title">運営管理・CSV出力（スプレッドシート連携用）</h2>
                 <p class="section-sub">集まった記録をCSVでダウンロードしてスプレッドシートに貼り付け・保存できます。</p>
               </div>
-              <button type="button" id="downloadCsvBtn" class="btn btn-primary">
-                CSVをダウンロード
-              </button>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" id="adminResetAllBtn" class="btn btn-secondary">
+                  🔄 最初（0人）にもどす
+                </button>
+                <button type="button" id="downloadCsvBtn" class="btn btn-primary">
+                  CSVをダウンロード
+                </button>
+              </div>
             </div>
             ${memberManageList}
           </section>
@@ -2563,6 +2565,31 @@
         csvBtn.addEventListener("click", exportCsv);
       }
 
+      const adminResetBtn = document.getElementById("adminResetAllBtn");
+      if (adminResetBtn) {
+        adminResetBtn.addEventListener("click", () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            adminResetBtn.textContent = "⚠️ もういちど押すと0人にもどる";
+            showToast("全員のデータを0人にもどすには、もういちど押してください");
+            if (resetArmTimer) clearTimeout(resetArmTimer);
+            resetArmTimer = setTimeout(() => {
+              resetArmed = false;
+              adminResetBtn.textContent = "🔄 最初（0人）にもどす";
+            }, 3500);
+            return;
+          }
+          resetArmed = false;
+          if (resetArmTimer) clearTimeout(resetArmTimer);
+          adminResetBtn.textContent = "🔄 最初（0人）にもどす";
+          state.participants = [];
+          state.selectedParticipantId = "";
+          render();
+          postToGas_({ action: "replaceAllParticipants", participants: [] });
+          showToast("参加者データを 0人にもどしました！");
+        });
+      }
+
       const resetCritBtn = document.getElementById("resetCriteriaBtn");
       if (resetCritBtn) {
         resetCritBtn.addEventListener("click", () => {
@@ -2627,31 +2654,6 @@
         dateInput.addEventListener("change", (e) => {
           state.testDate = e.target.value || getTodayString();
           render();
-        });
-      }
-
-      const resetBtn = document.getElementById("resetDataBtn");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-          if (!resetArmed) {
-            resetArmed = true;
-            resetBtn.textContent = "⚠️ もういちど押すと0人にもどる";
-            showToast("0人にもどすには、もういちど押してね！");
-            if (resetArmTimer) clearTimeout(resetArmTimer);
-            resetArmTimer = setTimeout(() => {
-              resetArmed = false;
-              resetBtn.textContent = "🔄 最初（0人）にもどす";
-            }, 3500);
-            return;
-          }
-          resetArmed = false;
-          if (resetArmTimer) clearTimeout(resetArmTimer);
-          resetBtn.textContent = "🔄 最初（0人）にもどす";
-          state.participants = [];
-          state.selectedParticipantId = "";
-          render();
-          postToGas_({ action: "replaceAllParticipants", participants: [] });
-          showToast("参加者データを 0人にもどしました！");
         });
       }
 
