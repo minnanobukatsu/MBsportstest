@@ -1199,6 +1199,9 @@
                 <button type="button" id="adminCopyTsvBtn" class="btn btn-soft-green">
                   📋 スプシ用コピー
                 </button>
+                <button type="button" id="adminInitJpSheetsBtn" class="btn btn-soft-green">
+                  🇯🇵 日本語シート準備
+                </button>
                 <button type="button" id="adminDownloadCsvBtn" class="btn btn-primary">
                   📥 CSVをダウンロード
                 </button>
@@ -1376,6 +1379,14 @@
 
       const tsvBtn = document.getElementById("adminCopyTsvBtn");
       if (tsvBtn) tsvBtn.addEventListener("click", copySpreadsheetTsv);
+
+      const jpSheetBtn = document.getElementById("adminInitJpSheetsBtn");
+      if (jpSheetBtn) {
+        jpSheetBtn.addEventListener("click", () => {
+          postToGas_({ action: "setupSheets" });
+          showToast("日本語シート（参加者一覧・基準値設定・更新ログ）の準備を送信しました！");
+        });
+      }
 
       document.querySelectorAll("[data-delete-person]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
