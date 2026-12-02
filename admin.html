@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>みんなのBUKATSU KIDSバスケ スポーツテスト管理アプリ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --clover-50: #f2fbf4;
+      --clover-100: #dff7e4;
+      --clover-200: #b8eec5;
+      --clover-300: #82dfa0;
+      --clover-400: #4cc976;
+      --clover-500: #2fb35d;
+      --clover-600: #22964b;
+      --clover-700: #1b773c;
+      --clover-800: #185e32;
+      --sun-100: #fff9c4;
+      --sun-200: #ffef85;
+      --sky-100: #dff2fe;
+      --sky-200: #b9e5fe;
+      --sky-500: #0ea5e9;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: #fefce8;
+      background-image:
+        radial-gradient(rgba(76, 201, 118, 0.16) 2px, transparent 2px),
+        radial-gradient(rgba(14, 165, 233, 0.14) 2px, transparent 2px),
+        linear-gradient(145deg, #fff9c4 0%, #e8faec 48%, #dff2fe 100%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      background-position: 0 0, 14px 14px, 0 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Zen Maru Gothic", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 72px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 3px solid var(--clover-300);
+      border-radius: 28px;
+      box-shadow: 0 8px 0 rgba(47, 179, 93, 0.16), 0 14px 28px rgba(30, 41, 59, 0.07);
+      padding: 20px;
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 24px 20px 80px;
+      }
+      .card {
+        padding: 26px;
+      }
+    }
+
+    .header-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #f4fdf6 55%, #fffbeb 100%);
+      border: 3px solid var(--clover-400);
+      box-shadow: 0 8px 0 rgba(47, 179, 93, 0.22), 0 16px 30px rgba(30, 41, 59, 0.08);
+    }
+
+    @media (min-width: 768px) {
+      .header-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--clover-500), #4cc976);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--clover-700);
+    }
+
+    .badge-rule {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--sun-200);
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .main-title {
+      margin: 0;
+      font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--clover-800);
+      line-height: 1.35;
+      text-shadow: 2px 2px 0 #dcfce7;
+    }
+
+    @media (min-width: 640px) {
+      .main-title {
+        font-size: 25px;
+      }
+    }
+
+    .sub-desc {
+      margin: 8px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-box {
+      background: #fffbeb;
+      border: 2.5px solid #fbbf24;
+      border-radius: 18px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 0 rgba(251, 191, 36, 0.3);
+    }
+
+    .date-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 900;
+      color: #b45309;
+      margin-bottom: 2px;
+    }
+
+    .date-input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff9f43 0%, #f97316 100%);
+      color: var(--white);
+      border: 2.5px solid #ea580c;
+      padding: 11px 20px;
+      font-size: 14px;
+      box-shadow: 0 5px 0 #c2410c, 0 8px 16px rgba(249, 115, 22, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: #334155;
+      border: 2.5px solid #cbd5e1;
+      padding: 10px 16px;
+      font-size: 13px;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    .btn-soft-green {
+      background: var(--clover-100);
+      color: var(--clover-800);
+      border: 2px solid var(--clover-400);
+      padding: 9px 15px;
+      font-size: 12px;
+      box-shadow: 0 3px 0 var(--clover-300);
+    }
+
+    .btn-danger-soft {
+      background: #fff1f2;
+      color: #e11d48;
+      border: 2px solid #fda4af;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 #fecdd3;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .nav-tabs {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .nav-tab {
+      padding: 12px 12px;
+      border-radius: 22px;
+      border: 2.5px solid var(--clover-200);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-active {
+      background: linear-gradient(180deg, var(--clover-400) 0%, var(--clover-600) 100%);
+      color: var(--white);
+      border-color: var(--clover-700);
+      box-shadow: 0 5px 0 var(--clover-800), 0 8px 16px rgba(34, 150, 75, 0.25);
+    }
+
+    .tab-idle {
+      background-color: var(--white);
+      color: #334155;
+      box-shadow: 0 4px 0 rgba(130, 223, 160, 0.45);
+    }
+
+    .section-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--clover-800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .mini-stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .mini-stat-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2.5px solid var(--sky-200);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 0 rgba(185, 229, 254, 0.5);
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .mini-stat-val {
+      font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .event-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 2.5px solid #cbd5e1;
+      background: var(--white);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      color: #334155;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #e2e8f0;
+    }
+
+    .event-pill.selected {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: var(--white);
+      border-color: #0369a1;
+      box-shadow: 0 4px 0 #075985;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rank-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 22px;
+      border: 2.5px solid #e2e8f0;
+      background: var(--white);
+      box-shadow: 0 4px 0 rgba(226, 232, 240, 0.7);
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rank-badge {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Mochiy Pop One", sans-serif;
+      font-size: 14px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+    }
+
+    .rank-score {
+      text-align: right;
+    }
+
+    .rank-score-main {
+      font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+      font-size: 17px;
+      color: var(--clover-700);
+    }
+
+    .rank-score-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .empty-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2.5px dashed #f59e0b;
+      border-radius: 22px;
+      padding: 18px;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .criteria-table-wrap {
+      overflow-x: auto;
+      border: 2.5px solid var(--clover-200);
+      border-radius: 20px;
+      background: var(--white);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1.5px solid #f1f5f9;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--clover-50);
+      font-weight: 900;
+      color: var(--clover-800);
+    }
+
+    .num-input {
+      width: 78px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--clover-600), #16a34a);
+      color: var(--white);
+      border: 2.5px solid #ffffff;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      z-index: 999;
+      display: none;
+      white-space: nowrap;
+    }
+
+    .toast-box.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card header-card">
+      <div>
+        <div class="badge-row">
+          <span class="badge-brand">🍀 \みんなの/ BUKATSU 管理アプリ</span>
+          <span class="badge-rule">⚙️ 基準値・データ・出力</span>
+        </div>
+        <h1 class="main-title">KIDSバスケ スポーツテスト 管理画面</h1>
+        <p class="sub-desc">
+          学年別（年中〜小6）・おとな年齢層別の1〜10点基準設定、参加者確認、CSV出力を行います。
+        </p>
+      </div>
+
+      <div class="controls-right">
+        <div class="date-box">
+          <label for="adminTestDateInput" class="date-label">📅 開催日</label>
+          <input id="adminTestDateInput" type="date" class="date-input" />
+        </div>
+        <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">
+          🏀 参加者フォームへ
+        </a>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="管理画面タブ">
+      <button type="button" data-admin-tab="overview" class="nav-tab tab-active">
+        📋 参加者・データ出力
+      </button>
+      <button type="button" data-admin-tab="criteria" class="nav-tab tab-idle">
+        🎯 学年・年齢層別 基準設定
+      </button>
+      <button type="button" data-admin-tab="rankings" class="nav-tab tab-idle">
+        🏆 集計ランキング確認
+      </button>
+    </nav>
+
+    <main id="adminContent"></main>
+  </div>
+
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
+    const CHILD_GRADES = ["年中", "年長", "小1", "小2", "小3", "小4", "小5", "小6"];
+    const AGE_BRACKETS = ["20代", "30代", "40代", "50代以上"];
+
+    const DEFAULT_EVENTS = [
+      {
+        id: "shuttle_side",
+        icon: "⚡",
+        name: "反復横跳び",
+        shortName: "反復横跳び",
+        unit: "回",
+        direction: "higher",
+        childMin1: 8,
+        childMax10: 45,
+        adultMin1: 18,
+        adultMax10: 65,
+      },
+      {
+        id: "back_extension",
+        icon: "🌈",
+        name: "上体反らし",
+        shortName: "上体反らし",
+        unit: "cm",
+        direction: "higher",
+        childMin1: 10,
+        childMax10: 55,
+        adultMin1: 15,
+        adultMax10: 60,
+      },
+      {
+        id: "standing_long_jump",
+        icon: "🦘",
+        name: "立ち幅跳び",
+        shortName: "立ち幅跳び",
+        unit: "cm",
+        direction: "higher",
+        childMin1: 50,
+        childMax10: 180,
+        adultMin1: 90,
+        adultMax10: 240,
+      },
+      {
+        id: "balance",
+        icon: "🦩",
+        name: "バランス",
+        shortName: "バランス",
+        unit: "秒",
+        direction: "higher",
+        childMin1: 2,
+        childMax10: 30,
+        adultMin1: 4,
+        adultMax10: 45,
+      },
+      {
+        id: "court_run",
+        icon: "👟",
+        name: "バスケットボールコート走",
+        shortName: "コート走",
+        unit: "秒",
+        direction: "lower",
+        childMin1: 8.5,
+        childMax10: 4.0,
+        adultMin1: 7.0,
+        adultMax10: 3.3,
+      },
+      {
+        id: "ball_throw",
+        icon: "🏀",
+        name: "バスケットボール投げ",
+        shortName: "ボール投げ",
+        unit: "m",
+        direction: "higher",
+        childMin1: 1.5,
+        childMax10: 25.0,
+        adultMin1: 4.0,
+        adultMax10: 35.0,
+      },
+      {
+        id: "shoot_challenge",
+        icon: "🎯",
+        name: "シュートチャレンジ",
+        shortName: "シュート",
+        unit: "本",
+        direction: "higher",
+        childMin1: 1,
+        childMax10: 10,
+        adultMin1: 1,
+        adultMax10: 15,
+      },
+    ];
+
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildDefaultGradeCriteria(ev) {
+      const cMin = Number(ev.childMin1);
+      const cMax = Number(ev.childMax10);
+      const isLower = ev.direction === "lower";
+      const roundVal = (n) => Math.round(n * 100) / 100;
+
+      // 全国体力テスト（新体力テスト）の学年別成長カーブを参考に、年中〜小6の1点・10点基準を設定
+      const gradePresets = {
+        shuttle_side: {
+          年中: { min1: 6, max10: 26 },
+          年長: { min1: 8, max10: 32 },
+          小1: { min1: 10, max10: 38 },
+          小2: { min1: 12, max10: 44 },
+          小3: { min1: 14, max10: 49 },
+          小4: { min1: 16, max10: 54 },
+          小5: { min1: 18, max10: 59 },
+          小6: { min1: 20, max10: 64 },
+        },
+        back_extension: {
+          年中: { min1: 8, max10: 35 },
+          年長: { min1: 10, max10: 42 },
+          小1: { min1: 12, max10: 48 },
+          小2: { min1: 14, max10: 53 },
+          小3: { min1: 16, max10: 58 },
+          小4: { min1: 18, max10: 63 },
+          小5: { min1: 20, max10: 68 },
+          小6: { min1: 22, max10: 72 },
+        },
+        standing_long_jump: {
+          年中: { min1: 45, max10: 125 },
+          年長: { min1: 55, max10: 145 },
+          小1: { min1: 65, max10: 165 },
+          小2: { min1: 75, max10: 185 },
+          小3: { min1: 85, max10: 200 },
+          小4: { min1: 95, max10: 215 },
+          小5: { min1: 105, max10: 230 },
+          小6: { min1: 115, max10: 245 },
+        },
+        balance: {
+          年中: { min1: 2, max10: 20 },
+          年長: { min1: 3, max10: 25 },
+          小1: { min1: 4, max10: 30 },
+          小2: { min1: 5, max10: 35 },
+          小3: { min1: 6, max10: 40 },
+          小4: { min1: 7, max10: 45 },
+          小5: { min1: 8, max10: 50 },
+          小6: { min1: 9, max10: 55 },
+        },
+        court_run: {
+          年中: { min1: 9.5, max10: 5.2 },
+          年長: { min1: 9.0, max10: 4.8 },
+          小1: { min1: 8.5, max10: 4.5 },
+          小2: { min1: 8.0, max10: 4.2 },
+          小3: { min1: 7.5, max10: 4.0 },
+          小4: { min1: 7.0, max10: 3.8 },
+          小5: { min1: 6.6, max10: 3.6 },
+          小6: { min1: 6.2, max10: 3.4 },
+        },
+        ball_throw: {
+          年中: { min1: 1.5, max10: 12.0 },
+          年長: { min1: 2.0, max10: 15.0 },
+          小1: { min1: 2.5, max10: 18.0 },
+          小2: { min1: 3.0, max10: 21.0 },
+          小3: { min1: 4.0, max10: 24.0 },
+          小4: { min1: 5.0, max10: 27.0 },
+          小5: { min1: 6.0, max10: 30.0 },
+          小6: { min1: 7.0, max10: 34.0 },
+        },
+        shoot_challenge: {
+          年中: { min1: 1, max10: 7 },
+          年長: { min1: 1, max10: 8 },
+          小1: { min1: 1, max10: 9 },
+          小2: { min1: 1, max10: 10 },
+          小3: { min1: 2, max10: 11 },
+          小4: { min1: 2, max10: 12 },
+          小5: { min1: 2, max10: 13 },
+          小6: { min1: 3, max10: 14 },
+        },
+      };
+
+      const preset = gradePresets[ev.id];
+      if (preset) {
+        return CHILD_GRADES.reduce((acc, g) => {
+          acc[g] = { ...preset[g] };
+          return acc;
+        }, {});
+      }
+
+      const gradeFactors = {
+        年中: { minFactor: 0.65, maxFactor: 0.65 },
+        年長: { minFactor: 0.72, maxFactor: 0.72 },
+        小1: { minFactor: 0.8, maxFactor: 0.8 },
+        小2: { minFactor: 0.9, maxFactor: 0.9 },
+        小3: { minFactor: 1.0, maxFactor: 1.0 },
+        小4: { minFactor: 1.1, maxFactor: 1.12 },
+        小5: { minFactor: 1.22, maxFactor: 1.25 },
+        小6: { minFactor: 1.35, maxFactor: 1.38 },
+      };
+
+      const result = {};
+      for (const grade of CHILD_GRADES) {
+        const f = gradeFactors[grade] || { minFactor: 1.0, maxFactor: 1.0 };
+        if (isLower) {
+          result[grade] = {
+            min1: roundVal(cMin / f.minFactor),
+            max10: roundVal(cMax / f.maxFactor),
+          };
+        } else {
+          result[grade] = {
+            min1: roundVal(cMin * f.minFactor),
+            max10: roundVal(cMax * f.maxFactor),
+          };
+        }
+      }
+      return result;
+    }
+
+    function buildDefaultAgeCriteria(ev) {
+      const aMin = Number(ev.adultMin1);
+      const aMax = Number(ev.adultMax10);
+      const isLower = ev.direction === "lower";
+      const roundVal = (n) => Math.round(n * 100) / 100;
+
+      const factors = {
+        "20代": { minFactor: 1.05, maxFactor: 1.08 },
+        "30代": { minFactor: 1.0, maxFactor: 1.0 },
+        "40代": { minFactor: 0.92, maxFactor: 0.94 },
+        "50代以上": { minFactor: 0.84, maxFactor: 0.86 },
+      };
+
+      const result = {};
+      for (const bracket of AGE_BRACKETS) {
+        const f = factors[bracket];
+        if (isLower) {
+          result[bracket] = {
+            min1: roundVal(aMin * (2 - f.minFactor)),
+            max10: roundVal(aMax * (2 - f.maxFactor)),
+          };
+        } else {
+          result[bracket] = {
+            min1: roundVal(aMin * f.minFactor),
+            max10: roundVal(aMax * f.maxFactor),
+          };
+        }
+      }
+      return result;
+    }
+
+    function createDefaultState() {
+      return {
+        activeTab: "input",
+        adminSubTab: "overview",
+        adminGrade: "小1",
+        adminBracket: "30代",
+        testDate: getTodayString(),
+        participants: [],
+        selectedParticipantId: "",
+        selectedEventId: DEFAULT_EVENTS[0].id,
+        rankingMode: "child",
+        rankingEventId: DEFAULT_EVENTS[0].id,
+        regRole: "child",
+        regGrade: "小1",
+        regAgeGroup: "30代",
+        events: DEFAULT_EVENTS.map((ev) => ({
+          ...ev,
+          gradeCriteria: buildDefaultGradeCriteria(ev),
+          ageCriteria: buildDefaultAgeCriteria(ev),
+        })),
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        const mergedEvents =
+          Array.isArray(parsed.events) && parsed.events.length === DEFAULT_EVENTS.length
+            ? parsed.events.map((ev, idx) => {
+                const fallback = DEFAULT_EVENTS[idx];
+                const mergedBase = { ...fallback, ...ev };
+                return {
+                  ...mergedBase,
+                  gradeCriteria:
+                    ev.gradeCriteria && typeof ev.gradeCriteria === "object"
+                      ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
+                      : buildDefaultGradeCriteria(mergedBase),
+                  ageCriteria:
+                    ev.ageCriteria && typeof ev.ageCriteria === "object"
+                      ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
+                      : buildDefaultAgeCriteria(mergedBase),
+                };
+              })
+            : base.events;
+
+        return {
+          ...base,
+          ...parsed,
+          adminSubTab: parsed.adminSubTab || "overview",
+          adminGrade: CHILD_GRADES.includes(parsed.adminGrade) ? parsed.adminGrade : "小1",
+          adminBracket: AGE_BRACKETS.includes(parsed.adminBracket) ? parsed.adminBracket : "30代",
+          participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+          events: mergedEvents,
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ストレージ制限時も動作継続
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("show");
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatScore(num) {
+      if (num === null || num === undefined || Number.isNaN(Number(num))) {
+        return "0.0";
+      }
+      return Number(num).toFixed(1);
+    }
+
+    function getPersonGroupLabel(person) {
+      if (person.role === "adult") {
+        return person.ageGroup ? `おとな（${person.ageGroup}）` : "おとな";
+      }
+      return person.grade || "こども";
+    }
+
+    function calculateEventScore(rawValue, eventCfg, role, ageGroup, grade) {
+      const val = Number(rawValue);
+      if (rawValue === "" || rawValue === null || rawValue === undefined || Number.isNaN(val)) {
+        return null;
+      }
+
+      let min1 = Number(eventCfg.childMin1);
+      let max10 = Number(eventCfg.childMax10);
+
+      if (role === "adult") {
+        const bracket = AGE_BRACKETS.includes(ageGroup) ? ageGroup : "30代";
+        const ac = eventCfg.ageCriteria ? eventCfg.ageCriteria[bracket] : null;
+        if (ac && ac.min1 !== undefined && ac.max10 !== undefined) {
+          min1 = Number(ac.min1);
+          max10 = Number(ac.max10);
+        } else {
+          min1 = Number(eventCfg.adultMin1);
+          max10 = Number(eventCfg.adultMax10);
+        }
+      } else {
+        const targetGrade = CHILD_GRADES.includes(grade) ? grade : null;
+        const gc = targetGrade && eventCfg.gradeCriteria ? eventCfg.gradeCriteria[targetGrade] : null;
+        if (gc && gc.min1 !== undefined && gc.max10 !== undefined) {
+          min1 = Number(gc.min1);
+          max10 = Number(gc.max10);
+        }
+      }
+
+      let ratio = 0;
+      if (eventCfg.direction === "lower") {
+        const denom = min1 - max10;
+        if (denom === 0) return 1.0;
+        ratio = (min1 - val) / denom;
+      } else {
+        const denom = max10 - min1;
+        if (denom === 0) return 1.0;
+        ratio = (val - min1) / denom;
+      }
+
+      const clamped = Math.max(0, Math.min(1, ratio));
+      return Math.round((1.0 + 9.0 * clamped) * 10) / 10;
+    }
+
+    function getParticipantSummary(person) {
+      const records = person.records || {};
+      let totalScore = 0;
+      let count = 0;
+      const details = {};
+
+      for (const ev of state.events) {
+        const raw = records[ev.id];
+        const score = calculateEventScore(raw, ev, person.role, person.ageGroup, person.grade);
+        if (score !== null) {
+          totalScore += score;
+          count += 1;
+        }
+        details[ev.id] = {
+          raw: raw !== undefined && raw !== "" ? Number(raw) : null,
+          score,
+        };
+      }
+
+      return {
+        totalScore: Math.round(totalScore * 10) / 10,
+        avgScore: count > 0 ? Math.round((totalScore / count) * 10) / 10 : 0,
+        completedCount: count,
+        totalEvents: state.events.length,
+        details,
+      };
+    }
+
+    function exportCsv() {
+      if (state.participants.length === 0) {
+        showToast("出力する参加者の記録がありません");
+        return;
+      }
+
+      const headers = [
+        "日付",
+        "名前",
+        "区分",
+        "学年・年齢層",
+        ...state.events.flatMap((ev) => [`${ev.name}(${ev.unit})`, `${ev.name}(点)`]),
+        "合計点",
+        "平均点",
+      ];
+
+      const escapeCell = (v) => {
+        const s = v === null || v === undefined ? "" : String(v);
+        if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      const rows = state.participants.map((p) => {
+        const sum = getParticipantSummary(p);
+        const roleText = p.role === "adult" ? "大人" : "子ども";
+        const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
+        return [
+          state.testDate || getTodayString(),
+          p.name,
+          roleText,
+          groupText,
+          ...state.events.flatMap((ev) => {
+            const d = sum.details[ev.id];
+            return [d.raw !== null ? d.raw : "", d.score !== null ? formatScore(d.score) : ""];
+          }),
+          formatScore(sum.totalScore),
+          formatScore(sum.avgScore),
+        ]
+          .map(escapeCell)
+          .join(",");
+      });
+
+      const csv = "\uFEFF" + [headers.map(escapeCell).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sportstest_admin_${state.testDate || getTodayString()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSVをダウンロードしました！");
+    }
+
+    function copySpreadsheetTsv() {
+      if (state.participants.length === 0) {
+        showToast("コピーする参加者の記録がありません");
+        return;
+      }
+
+      const headers = [
+        "日付",
+        "名前",
+        "区分",
+        "学年・年齢層",
+        ...state.events.flatMap((ev) => [`${ev.name}(${ev.unit})`, `${ev.name}(点)`]),
+        "合計点",
+        "平均点",
+      ];
+
+      const rows = state.participants.map((p) => {
+        const sum = getParticipantSummary(p);
+        const roleText = p.role === "adult" ? "大人" : "子ども";
+        const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
+        return [
+          state.testDate || getTodayString(),
+          p.name,
+          roleText,
+          groupText,
+          ...state.events.flatMap((ev) => {
+            const d = sum.details[ev.id];
+            return [d.raw !== null ? d.raw : "", d.score !== null ? formatScore(d.score) : ""];
+          }),
+          formatScore(sum.totalScore),
+          formatScore(sum.avgScore),
+        ].join("\t");
+      });
+
+      const tsvText = [headers.join("\t"), ...rows].join("\n");
+      const tempArea = document.createElement("textarea");
+      tempArea.value = tsvText;
+      tempArea.setAttribute("readonly", "");
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      tempArea.setSelectionRange(0, tempArea.value.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempArea);
+
+      if (copied) {
+        showToast("スプレッドシート貼り付け用データをコピーしました！");
+      } else {
+        showToast("コピーに失敗しました。CSVダウンロードをご利用ください。");
+      }
+    }
+
+    function renderOverviewTab() {
+      const totalPeople = state.participants.length;
+      const childPeople = state.participants.filter((p) => p.role === "child").length;
+      const adultPeople = state.participants.filter((p) => p.role === "adult").length;
+      const completedAll = state.participants.filter(
+        (p) => getParticipantSummary(p).completedCount === state.events.length
+      ).length;
+
+      const listHtml =
+        totalPeople === 0
+          ? `<div class="empty-banner" style="margin-top:14px;">
+              現在、登録されている参加者は <strong>0人</strong> です。<br />
+              参加者フォーム（<code>index.html</code>）から登録・入力されるとここに表示されます。
+            </div>`
+          : `<div class="rank-list" style="margin-top:14px;">${state.participants
+              .map((p, idx) => {
+                const sum = getParticipantSummary(p);
+                return `<div class="rank-item">
+                  <div class="rank-left">
+                    <div class="rank-badge">${idx + 1}</div>
+                    <div>
+                      <div style="font-weight:900; font-size:15px;">${escapeHtml(p.name)}（${escapeHtml(
+                  getPersonGroupLabel(p)
+                )}）</div>
+                      <div class="section-sub">入力ずみ：${sum.completedCount}/${
+                  sum.totalEvents
+                }種目 ・ 平均 ${formatScore(sum.avgScore)}点</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div class="rank-score">
+                      <div class="rank-score-main">${formatScore(sum.totalScore)} 点</div>
+                      <div class="rank-score-sub">/ 70.0点満点</div>
+                    </div>
+                    <button type="button" data-delete-person="${escapeHtml(
+                      p.id
+                    )}" class="btn-danger-soft">削除</button>
+                  </div>
+                </div>`;
+              })
+              .join("")}</div>`;
+
+      return `
+        <div class="section-gap">
+          <section class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+              <div>
+                <h2 class="section-title">📊 参加状況・データ管理（たぬち＆運営サポート）</h2>
+                <p class="section-sub">「うまさより楽しむ」みんなのBUKATSU KIDSバスケの記録をCSV出力・スプシ貼り付け用に整えます。</p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" id="adminCopyTsvBtn" class="btn btn-soft-green">
+                  📋 スプシ用コピー
+                </button>
+                <button type="button" id="adminDownloadCsvBtn" class="btn btn-primary">
+                  📥 CSVをダウンロード
+                </button>
+              </div>
+            </div>
+
+            <div class="mini-stats" style="margin-top:14px;">
+              <div class="mini-stat-card">
+                <div class="mini-stat-label">登録人数</div>
+                <div class="mini-stat-val">${totalPeople} 人</div>
+              </div>
+              <div class="mini-stat-card">
+                <div class="mini-stat-label">こども / おとな</div>
+                <div class="mini-stat-val">${childPeople} / ${adultPeople}</div>
+              </div>
+              <div class="mini-stat-card">
+                <div class="mini-stat-label">7種目完了</div>
+                <div class="mini-stat-val">${completedAll} 人</div>
+              </div>
+              <div class="mini-stat-card">
+                <div class="mini-stat-label">対象種目</div>
+                <div class="mini-stat-val">${state.events.length} 種目</div>
+              </div>
+            </div>
+
+            ${listHtml}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCriteriaTab() {
+      const selectedGrade = CHILD_GRADES.includes(state.adminGrade) ? state.adminGrade : "小1";
+      const selectedBracket = AGE_BRACKETS.includes(state.adminBracket)
+        ? state.adminBracket
+        : "30代";
+
+      const gradeButtons = CHILD_GRADES.map(
+        (g) => `<button type="button" data-admin-grade="${escapeHtml(
+          g
+        )}" class="event-pill ${selectedGrade === g ? "selected" : ""}">${escapeHtml(g)}</button>`
+      ).join("");
+
+      const bracketButtons = AGE_BRACKETS.map(
+        (b) => `<button type="button" data-admin-bracket="${escapeHtml(
+          b
+        )}" class="event-pill ${selectedBracket === b ? "selected" : ""}">おとな ${escapeHtml(
+          b
+        )}</button>`
+      ).join("");
+
+      const rows = state.events
+        .map((ev) => {
+          const gc =
+            ev.gradeCriteria && ev.gradeCriteria[selectedGrade]
+              ? ev.gradeCriteria[selectedGrade]
+              : { min1: ev.childMin1, max10: ev.childMax10 };
+          const ac =
+            ev.ageCriteria && ev.ageCriteria[selectedBracket]
+              ? ev.ageCriteria[selectedBracket]
+              : { min1: ev.adultMin1, max10: ev.adultMax10 };
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(ev.icon || "🏀")} ${escapeHtml(
+            ev.name
+          )}</strong>（${escapeHtml(ev.unit)}）</td>
+              <td>${ev.direction === "lower" ? "速いほど良" : "大きいほど良"}</td>
+              <td><input type="number" step="any" class="num-input" data-crit-ev="${escapeHtml(
+                ev.id
+              )}" data-crit-grade="${escapeHtml(
+            selectedGrade
+          )}" data-crit-field="min1" value="${escapeHtml(gc.min1)}" /></td>
+              <td><input type="number" step="any" class="num-input" data-crit-ev="${escapeHtml(
+                ev.id
+              )}" data-crit-grade="${escapeHtml(
+            selectedGrade
+          )}" data-crit-field="max10" value="${escapeHtml(gc.max10)}" /></td>
+              <td><input type="number" step="any" class="num-input" data-crit-ev="${escapeHtml(
+                ev.id
+              )}" data-crit-bracket="${escapeHtml(
+            selectedBracket
+          )}" data-crit-field="min1" value="${escapeHtml(ac.min1)}" /></td>
+              <td><input type="number" step="any" class="num-input" data-crit-ev="${escapeHtml(
+                ev.id
+              )}" data-crit-bracket="${escapeHtml(
+            selectedBracket
+          )}" data-crit-field="max10" value="${escapeHtml(ac.max10)}" /></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <section class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <h2 class="section-title">🎯 1点〜10点 基準値設定（学年別・年齢層別）</h2>
+              <p class="section-sub">年中〜小6の各学年と、おとな年齢層ごとの「1点基準」「10点基準」を設定できます。</p>
+            </div>
+            <button type="button" id="resetCriteriaBtn" class="btn btn-soft-green">
+              🔄 基準値を初期値にもどす
+            </button>
+          </div>
+
+          <div class="event-pills" style="margin-top:14px;">${gradeButtons}</div>
+          <div class="event-pills" style="margin-top:10px;">${bracketButtons}</div>
+
+          <div class="criteria-table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>種目</th>
+                  <th>向き</th>
+                  <th>${escapeHtml(selectedGrade)} 1点</th>
+                  <th>${escapeHtml(selectedGrade)} 10点</th>
+                  <th>${escapeHtml(selectedBracket)} 1点</th>
+                  <th>${escapeHtml(selectedBracket)} 10点</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRankingsTab() {
+      const ranked = state.participants
+        .map((p) => ({ person: p, summary: getParticipantSummary(p) }))
+        .filter((x) => x.summary.completedCount > 0)
+        .sort((a, b) => b.summary.totalScore - a.summary.totalScore);
+
+      const html =
+        ranked.length === 0
+          ? `<div class="empty-banner" style="margin-top:14px;">集計対象となる記録がまだありません。</div>`
+          : `<div class="rank-list" style="margin-top:14px;">${ranked
+              .map(
+                (item, i) => `<div class="rank-item">
+                  <div class="rank-left">
+                    <div class="rank-badge">${i + 1}</div>
+                    <div>
+                      <div style="font-weight:900;">${escapeHtml(
+                        item.person.name
+                      )}（${escapeHtml(getPersonGroupLabel(item.person))}）</div>
+                      <div class="section-sub">${item.summary.completedCount}/${
+                  item.summary.totalEvents
+                }種目入力ずみ</div>
+                    </div>
+                  </div>
+                  <div class="rank-score">
+                    <div class="rank-score-main">${formatScore(
+                      item.summary.totalScore
+                    )} 点</div>
+                    <div class="rank-score-sub">平均 ${formatScore(
+                      item.summary.avgScore
+                    )} 点</div>
+                  </div>
+                </div>`
+              )
+              .join("")}</div>`;
+
+      return `
+        <section class="card">
+          <h2 class="section-title">🏆 全体スコア集計ランキング</h2>
+          <p class="section-sub">現在の基準値で自動計算された総合スコア順の一覧です。</p>
+          ${html}
+        </section>
+      `;
+    }
+
+    function bindSubTabEvents() {
+      const csvBtn = document.getElementById("adminDownloadCsvBtn");
+      if (csvBtn) csvBtn.addEventListener("click", exportCsv);
+
+      const tsvBtn = document.getElementById("adminCopyTsvBtn");
+      if (tsvBtn) tsvBtn.addEventListener("click", copySpreadsheetTsv);
+
+      document.querySelectorAll("[data-delete-person]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = e.currentTarget.dataset.deletePerson;
+          state.participants = state.participants.filter((p) => p.id !== id);
+          if (state.selectedParticipantId === id) {
+            state.selectedParticipantId = state.participants[0] ? state.participants[0].id : "";
+          }
+          saveState();
+          renderAdmin();
+          showToast("参加者を削除しました");
+        });
+      });
+
+      document.querySelectorAll("[data-admin-grade]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          state.adminGrade = e.currentTarget.dataset.adminGrade;
+          renderAdmin();
+        });
+      });
+
+      document.querySelectorAll("[data-admin-bracket]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          state.adminBracket = e.currentTarget.dataset.adminBracket;
+          renderAdmin();
+        });
+      });
+
+      document.querySelectorAll("[data-crit-ev]").forEach((input) => {
+        input.addEventListener("change", (e) => {
+          const evId = e.currentTarget.dataset.critEv;
+          const field = e.currentTarget.dataset.critField;
+          const grade = e.currentTarget.dataset.critGrade;
+          const bracket = e.currentTarget.dataset.critBracket;
+          const val = Number(e.currentTarget.value);
+          if (Number.isNaN(val)) return;
+
+          const ev = state.events.find((item) => item.id === evId);
+          if (!ev) return;
+
+          if (grade) {
+            ev.gradeCriteria = ev.gradeCriteria || buildDefaultGradeCriteria(ev);
+            ev.gradeCriteria[grade] = ev.gradeCriteria[grade] || {
+              min1: ev.childMin1,
+              max10: ev.childMax10,
+            };
+            ev.gradeCriteria[grade][field] = val;
+          } else if (bracket) {
+            ev.ageCriteria = ev.ageCriteria || buildDefaultAgeCriteria(ev);
+            ev.ageCriteria[bracket] = ev.ageCriteria[bracket] || {
+              min1: ev.adultMin1,
+              max10: ev.adultMax10,
+            };
+            ev.ageCriteria[bracket][field] = val;
+          }
+
+          saveState();
+          showToast("基準値を更新しました！");
+        });
+      });
+
+      const resetCritBtn = document.getElementById("resetCriteriaBtn");
+      if (resetCritBtn) {
+        resetCritBtn.addEventListener("click", () => {
+          state.events = DEFAULT_EVENTS.map((ev) => ({
+            ...ev,
+            gradeCriteria: buildDefaultGradeCriteria(ev),
+            ageCriteria: buildDefaultAgeCriteria(ev),
+          }));
+          renderAdmin();
+          showToast("基準値を初期値にもどしました");
+        });
+      }
+    }
+
+    function renderAdmin() {
+      saveState();
+
+      document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+        const isActive = btn.dataset.adminTab === state.adminSubTab;
+        btn.classList.toggle("tab-active", isActive);
+        btn.classList.toggle("tab-idle", !isActive);
+      });
+
+      const content = document.getElementById("adminContent");
+      if (!content) return;
+
+      if (state.adminSubTab === "criteria") {
+        content.innerHTML = renderCriteriaTab();
+      } else if (state.adminSubTab === "rankings") {
+        content.innerHTML = renderRankingsTab();
+      } else {
+        content.innerHTML = renderOverviewTab();
+      }
+
+      bindSubTabEvents();
+    }
+
+    function initAdminApp() {
+      const dateInput = document.getElementById("adminTestDateInput");
+      if (dateInput) {
+        dateInput.value = state.testDate || getTodayString();
+        dateInput.addEventListener("change", (e) => {
+          state.testDate = e.target.value || getTodayString();
+          renderAdmin();
+        });
+      }
+
+      document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          state.adminSubTab = e.currentTarget.dataset.adminTab;
+          renderAdmin();
+        });
+      });
+
+      renderAdmin();
+    }
+
+    initAdminApp();
+  </script>
+</body>
+</html>
