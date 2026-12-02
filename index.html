@@ -81,6 +81,56 @@
       }
     }
 
+    @media (max-width: 639px) {
+      .container {
+        padding: 12px 10px 84px;
+      }
+      .card {
+        border-radius: 22px;
+        padding: 16px 14px;
+      }
+      .main-title {
+        font-size: 20px;
+      }
+      .btn,
+      .nav-tab,
+      .seg-btn,
+      .event-pill,
+      .input-control,
+      .select-control {
+        min-height: 44px;
+      }
+      .controls-right,
+      .controls-right .date-box,
+      .controls-right .btn {
+        width: 100%;
+      }
+      .score-preview-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .score-preview-box > div:last-child {
+        text-align: left !important;
+        width: 100%;
+      }
+      .rank-item {
+        padding: 12px 14px;
+      }
+      .rank-score {
+        text-align: left;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .toast-box {
+        max-width: 92vw;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.4;
+      }
+    }
+
     .header-card {
       display: flex;
       flex-direction: column;
@@ -1057,6 +1107,7 @@
         selectedEventId: DEFAULT_EVENTS[0].id,
         rankingMode: "child",
         rankingEventId: DEFAULT_EVENTS[0].id,
+        regNameDraft: "",
         regRole: "child",
         regGrade: "小1",
         regAgeGroup: "30代",
@@ -1444,7 +1495,9 @@
               <div class="grid-3">
                 <div>
                   <label for="regNameInput" class="field-label">😊 なまえ（ニックネームOK）</label>
-                  <input id="regNameInput" type="text" class="input-control" placeholder="れい：たろう / ママ" />
+                  <input id="regNameInput" type="text" class="input-control" value="${escapeHtml(
+                    state.regNameDraft || ""
+                  )}" placeholder="れい：たろう / ママ" />
                 </div>
 
                 <div>
@@ -1549,6 +1602,7 @@
     }
 
     function bindInputTabEvents() {
+      const nameInput = document.getElementById("regNameInput");
       const roleChildBtn = document.getElementById("roleChildBtn");
       const roleAdultBtn = document.getElementById("roleAdultBtn");
       const gradeSelect = document.getElementById("regGradeSelect");
@@ -1556,17 +1610,38 @@
       const form = document.getElementById("registerForm");
       const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
 
+      if (nameInput) {
+        nameInput.addEventListener("input", (e) => {
+          state.regNameDraft = e.target.value;
+          saveState();
+        });
+      }
+
       if (roleChildBtn) {
         roleChildBtn.addEventListener("click", () => {
+          if (nameInput) state.regNameDraft = nameInput.value;
           state.regRole = "child";
           render();
+          const nextNameEl = document.getElementById("regNameInput");
+          if (nextNameEl) {
+            nextNameEl.focus();
+            const len = nextNameEl.value.length;
+            nextNameEl.setSelectionRange(len, len);
+          }
         });
       }
 
       if (roleAdultBtn) {
         roleAdultBtn.addEventListener("click", () => {
+          if (nameInput) state.regNameDraft = nameInput.value;
           state.regRole = "adult";
           render();
+          const nextNameEl = document.getElementById("regNameInput");
+          if (nextNameEl) {
+            nextNameEl.focus();
+            const len = nextNameEl.value.length;
+            nextNameEl.setSelectionRange(len, len);
+          }
         });
       }
 
@@ -1618,6 +1693,7 @@
         }
         state.participants.push(newPerson);
         state.selectedParticipantId = newPerson.id;
+        state.regNameDraft = "";
         if (nameInput) nameInput.value = "";
         render();
         postToGas_({
