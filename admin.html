@@ -1181,7 +1181,7 @@
                     </div>
                     <button type="button" data-delete-person="${escapeHtml(
                       p.id
-                    )}" class="btn-danger-soft">削除</button>
+                    )}" class="btn-danger-soft">🗑️ 削除</button>
                   </div>
                 </div>`;
               })
@@ -1352,13 +1352,18 @@
                 }種目入力ずみ</div>
                     </div>
                   </div>
-                  <div class="rank-score">
-                    <div class="rank-score-main">${formatScore(
-                      item.summary.totalScore
-                    )} 点</div>
-                    <div class="rank-score-sub">平均 ${formatScore(
-                      item.summary.avgScore
-                    )} 点</div>
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div class="rank-score">
+                      <div class="rank-score-main">${formatScore(
+                        item.summary.totalScore
+                      )} 点</div>
+                      <div class="rank-score-sub">平均 ${formatScore(
+                        item.summary.avgScore
+                      )} 点</div>
+                    </div>
+                    <button type="button" data-delete-person="${escapeHtml(
+                      item.person.id
+                    )}" class="btn-danger-soft">🗑️ 削除</button>
                   </div>
                 </div>`
               )
@@ -1391,6 +1396,8 @@
       document.querySelectorAll("[data-delete-person]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           const id = e.currentTarget.dataset.deletePerson;
+          const target = state.participants.find((p) => p.id === id);
+          const targetName = target ? target.name : "";
           state.participants = state.participants.filter((p) => p.id !== id);
           if (state.selectedParticipantId === id) {
             state.selectedParticipantId = state.participants[0] ? state.participants[0].id : "";
@@ -1398,7 +1405,7 @@
           saveState();
           postToGas_({ action: "deleteParticipant", participantId: id });
           renderAdmin();
-          showToast("参加者を削除しました");
+          showToast(targetName ? `${targetName}さんを削除しました` : "参加者を削除しました");
         });
       });
 
