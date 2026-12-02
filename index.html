@@ -825,7 +825,7 @@
     const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
     const GAS_URL_STORAGE_KEY = "minnano_bukatsu_kids_sportstest_gas_url";
     const DEFAULT_GAS_WEB_APP_URL =
-      "https://script.google.com/macros/s/AKfycbw8t6gSid76Sa45m6Vp_XgLv_2ed96xNj069Nxxw9Ko3yfLGn9vfLmhw4jC6ARlMTMv/exec";
+      "https://script.google.com/macros/s/AKfycbzZcwJbifASMqEMFZ-Zah02OxPa3Ol7_eXCgD7Ni1mO0jmQu4QvRz3uwNtMItKi739IYA/exec";
     const CHILD_GRADES = ["年中", "年長", "小1", "小2", "小3", "小4", "小5", "小6"];
     const AGE_BRACKETS = ["20代", "30代", "40代", "50代以上"];
 
@@ -1620,8 +1620,12 @@
         state.selectedParticipantId = newPerson.id;
         if (nameInput) nameInput.value = "";
         render();
-        postToGas_({ action: "upsertParticipant", participant: newPerson });
-        showToast(`${rawName}さんを とうろくしたよ！（スプシ反映中）`);
+        postToGas_({
+          action: "upsertParticipant",
+          testDate: state.testDate || getTodayString(),
+          participant: newPerson,
+        });
+        showToast(`${rawName}さんを とうろくしたよ！（スプシ送信中）`);
       };
 
       if (form) {
