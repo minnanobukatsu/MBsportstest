@@ -574,6 +574,7 @@
         <div class="date-box">
           <label for="adminTestDateInput" class="date-label">📅 テスト開催日（運営設定）</label>
           <input id="adminTestDateInput" type="date" class="date-input" />
+          <div id="adminTestDateJpPreview" style="font-size:12px; font-weight:900; color:#92400e; margin-top:2px;"></div>
         </div>
         <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">
           🏀 参加者フォームへ
@@ -623,6 +624,7 @@
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
   <script>
+    // 最新デプロイURL（日本語シート・開催日同期対応）
     const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
     const GAS_URL_STORAGE_KEY = "minnano_bukatsu_kids_sportstest_gas_url";
     const DEFAULT_GAS_WEB_APP_URL =
@@ -723,6 +725,60 @@
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    // スプレッドシートのDate文字列や各種日付表記を YYYY-MM-DD に正規化する
+    function normalizeDateString(raw) {
+      if (!raw) return getTodayString();
+      const str = String(raw).trim();
+      if (!str) return getTodayString();
+
+      const jpMatch = str.match(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/);
+      if (jpMatch) {
+        const y = jpMatch[1];
+        const m = String(Number(jpMatch[2])).padStart(2, "0");
+        const d = String(Number(jpMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      const ymdMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (ymdMatch) {
+        const y = ymdMatch[1];
+        const m = String(Number(ymdMatch[2])).padStart(2, "0");
+        const d = String(Number(ymdMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      const cleaned = str.replace(/\s*\([^)]*\)\s*$/g, "").trim();
+      const parsed = new Date(cleaned);
+      if (!Number.isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      return getTodayString();
+    }
+
+    // 日付を「2026年12月21日（月）」形式の日本語表記に変換する
+    function formatDateJapanese(raw) {
+      const ymd = normalizeDateString(raw);
+      const parts = ymd.split("-");
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+      const w = weekdays[dt.getDay()] || "";
+      return `${y}年${m}月${d}日（${w}）`;
+    }
+
+    function updateAdminDatePreview() {
+      const previewEl = document.getElementById("adminTestDateJpPreview");
+      if (previewEl) {
+        previewEl.textContent = `表示：${formatDateJapanese(state.testDate)}`;
+      }
     }
 
     function buildDefaultGradeCriteria(ev) {
@@ -924,6 +980,7 @@
         return {
           ...base,
           ...parsed,
+          testDate: normalizeDateString(parsed.testDate || base.testDate),
           adminSubTab: parsed.adminSubTab || "overview",
           adminGrade: CHILD_GRADES.includes(parsed.adminGrade) ? parsed.adminGrade : "小1",
           adminBracket: AGE_BRACKETS.includes(parsed.adminBracket) ? parsed.adminBracket : "30代",
@@ -1001,11 +1058,12 @@
 
         let changed = false;
         if (data.testDate && String(data.testDate).trim()) {
-          state.testDate = String(data.testDate).trim();
+          state.testDate = normalizeDateString(data.testDate);
           const dateInput = document.getElementById("adminTestDateInput");
           if (dateInput) {
             dateInput.value = state.testDate;
           }
+          updateAdminDatePreview();
           changed = true;
         }
         if (Array.isArray(data.participants)) {
@@ -1178,7 +1236,7 @@
         const roleText = p.role === "adult" ? "大人" : "子ども";
         const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
         return [
-          state.testDate || getTodayString(),
+          formatDateJapanese(state.testDate || getTodayString()),
           p.name,
           roleText,
           groupText,
@@ -1198,7 +1256,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `sportstest_admin_${state.testDate || getTodayString()}.csv`;
+      a.download = `sportstest_admin_${normalizeDateString(state.testDate)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1227,7 +1285,7 @@
         const roleText = p.role === "adult" ? "大人" : "子ども";
         const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
         return [
-          state.testDate || getTodayString(),
+          formatDateJapanese(state.testDate || getTodayString()),
           p.name,
           roleText,
           groupText,
@@ -1667,14 +1725,17 @@
 
       const dateInput = document.getElementById("adminTestDateInput");
       if (dateInput) {
-        dateInput.value = state.testDate || getTodayString();
+        state.testDate = normalizeDateString(state.testDate);
+        dateInput.value = state.testDate;
+        updateAdminDatePreview();
         dateInput.addEventListener("change", (e) => {
-          const nextDate = String(e.target.value || "").trim() || getTodayString();
+          const nextDate = normalizeDateString(e.target.value);
           state.testDate = nextDate;
+          updateAdminDatePreview();
           saveState();
           postToGas_({ action: "saveTestDate", testDate: state.testDate });
           renderAdmin();
-          showToast(`テスト開催日を ${state.testDate} に設定しました！`);
+          showToast(`テスト開催日を ${formatDateJapanese(state.testDate)} に設定しました！`);
         });
       }
 
