@@ -961,6 +961,7 @@
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
   <script type="text/javascript">
+    // 最新デプロイURL（日本語シート・開催日同期対応）
     const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
     const GAS_URL_STORAGE_KEY = "minnano_bukatsu_kids_sportstest_gas_url";
     const DEFAULT_GAS_WEB_APP_URL =
@@ -1187,6 +1188,53 @@
       return `${y}-${m}-${d}`;
     }
 
+    // スプレッドシートのDate文字列や各種日付表記を YYYY-MM-DD に正規化する
+    function normalizeDateString(raw) {
+      if (!raw) return getTodayString();
+      const str = String(raw).trim();
+      if (!str) return getTodayString();
+
+      const jpMatch = str.match(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/);
+      if (jpMatch) {
+        const y = jpMatch[1];
+        const m = String(Number(jpMatch[2])).padStart(2, "0");
+        const d = String(Number(jpMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      const ymdMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (ymdMatch) {
+        const y = ymdMatch[1];
+        const m = String(Number(ymdMatch[2])).padStart(2, "0");
+        const d = String(Number(ymdMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      const cleaned = str.replace(/\s*\([^)]*\)\s*$/g, "").trim();
+      const parsed = new Date(cleaned);
+      if (!Number.isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      return getTodayString();
+    }
+
+    // 日付を「2026年12月21日（月）」形式の日本語表記に変換する
+    function formatDateJapanese(raw) {
+      const ymd = normalizeDateString(raw);
+      const parts = ymd.split("-");
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+      const w = weekdays[dt.getDay()] || "";
+      return `${y}年${m}月${d}日（${w}）`;
+    }
+
     function createInitialState() {
       return {
         activeTab: "input",
@@ -1271,6 +1319,7 @@
         return {
           ...base,
           ...parsed,
+          testDate: normalizeDateString(parsed.testDate || base.testDate),
           events: mergedEvents,
           participants: Array.isArray(parsed.participants) ? parsed.participants : [],
         };
@@ -1310,7 +1359,7 @@
         if (res && res.ok) {
           const data = await res.json();
           if (data && data.ok && data.testDate) {
-            state.testDate = String(data.testDate).trim();
+            state.testDate = normalizeDateString(data.testDate);
             saveState();
             updateTestDateDisplay();
           }
@@ -1347,7 +1396,7 @@
 
         let changed = false;
         if (data.testDate && String(data.testDate).trim()) {
-          state.testDate = String(data.testDate).trim();
+          state.testDate = normalizeDateString(data.testDate);
           updateTestDateDisplay();
           changed = true;
         }
@@ -2231,11 +2280,11 @@
 
     function buildShareText(person) {
       const sum = getParticipantSummary(person);
-      const dateSlash = (state.testDate || getTodayString()).replace(/-/g, "/");
+      const dateJp = formatDateJapanese(state.testDate || getTodayString());
       const label = getPersonGroupLabel(person);
       const lines = [
         "【スポーツテスト記録】",
-        `日付: ${dateSlash}`,
+        `日付: ${dateJp}`,
         `名前: ${person.name} (${label})`,
         "",
       ];
@@ -2584,7 +2633,7 @@
         const roleText = p.role === "adult" ? "大人" : "子ども";
         const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
         const cols = [
-          state.testDate || getTodayString(),
+          formatDateJapanese(state.testDate || getTodayString()),
           p.name,
           roleText,
           groupText,
@@ -2606,7 +2655,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `sportstest_${state.testDate || getTodayString()}.csv`;
+      link.download = `sportstest_${normalizeDateString(state.testDate)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -2766,8 +2815,7 @@
     function updateTestDateDisplay() {
       const displayEl = document.getElementById("testDateDisplay");
       if (!displayEl) return;
-      const rawDate = state.testDate || getTodayString();
-      displayEl.textContent = rawDate.replace(/-/g, "/");
+      displayEl.textContent = formatDateJapanese(state.testDate || getTodayString());
     }
 
     function setupGlobalEvents() {
