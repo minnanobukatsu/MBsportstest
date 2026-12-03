@@ -215,6 +215,73 @@
       box-shadow: 0 4px 0 #cbd5e1;
     }
 
+    .help-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 2.5px solid #0284c7;
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+      color: var(--white);
+      font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0369a1;
+      transition: transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .help-btn:active {
+      transform: translateY(3px);
+    }
+
+    .help-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .help-modal-backdrop.show {
+      display: flex;
+    }
+
+    .help-modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 3px solid var(--clover-400);
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 0 rgba(47, 179, 93, 0.22), 0 20px 40px rgba(15, 23, 42, 0.28);
+    }
+
+    .help-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .help-step-item {
+      background: var(--clover-50);
+      border: 2px solid var(--clover-200);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
     .btn-soft-green {
       background: var(--clover-100);
       color: var(--clover-800);
@@ -505,12 +572,15 @@
 
       <div class="controls-right">
         <div class="date-box">
-          <label for="adminTestDateInput" class="date-label">📅 開催日</label>
+          <label for="adminTestDateInput" class="date-label">📅 テスト開催日（運営設定）</label>
           <input id="adminTestDateInput" type="date" class="date-input" />
         </div>
         <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">
           🏀 参加者フォームへ
         </a>
+        <button type="button" id="openAdminHelpModalBtn" class="help-btn" aria-label="管理画面の使い方を表示" title="管理画面の使い方">
+          ？
+        </button>
       </div>
     </header>
 
@@ -527,6 +597,27 @@
     </nav>
 
     <main id="adminContent"></main>
+  </div>
+
+  <div id="adminHelpModalBackdrop" class="help-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminHelpModalTitle">
+    <div class="help-modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 id="adminHelpModalTitle" class="section-title" style="margin:0;">❓ 管理アプリのつかいかた</h2>
+        <button type="button" id="closeAdminHelpModalXBtn" class="btn btn-secondary" style="padding:6px 12px; min-height:36px;">✕</button>
+      </div>
+      <p class="section-sub">開催日の設定、1〜10点の基準値調整、参加者データの確認・出力ができます。</p>
+
+      <div class="help-step-list">
+        <div class="help-step-item">① 右上の「📅 テスト開催日」を変更すると、参加者アプリの開催日表示や出力データの日付に反映されます。</div>
+        <div class="help-step-item">② 「📋 参加者・データ出力」では、参加状況の確認・個別削除・CSVダウンロード・スプシ用コピー・日本語シート準備ができます。</div>
+        <div class="help-step-item">③ 「🎯 学年・年齢層別 基準設定」では、年中〜小6およびおとな年齢層ごとの「1点」「10点」基準を編集できます。</div>
+        <div class="help-step-item">④ 「🏆 集計ランキング確認」では、現在の基準値にもとづく総合スコア順位を確認・管理できます。</div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" id="closeAdminHelpModalBtn" class="btn btn-primary">閉じる</button>
+      </div>
+    </div>
   </div>
 
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
@@ -857,12 +948,9 @@
 
     function getGasWebAppUrl() {
       try {
-        const custom = localStorage.getItem(GAS_URL_STORAGE_KEY);
-        if (custom && String(custom).trim()) {
-          return String(custom).trim();
-        }
+        localStorage.setItem(GAS_URL_STORAGE_KEY, DEFAULT_GAS_WEB_APP_URL);
       } catch (e) {
-        // ストレージアクセス失敗時はデフォルトURLを使用
+        // ストレージ制限時もデフォルトURLを使用
       }
       return DEFAULT_GAS_WEB_APP_URL;
     }
@@ -870,29 +958,56 @@
     async function postToGas_(payload) {
       const endpoint = getGasWebAppUrl();
       if (!endpoint) return null;
+      const bodyStr = JSON.stringify(payload);
       try {
-        await fetch(endpoint, {
+        const res = await fetch(endpoint, {
           method: "POST",
-          mode: "no-cors",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
+          body: bodyStr,
         });
+        if (res && res.ok) {
+          return await res.json();
+        }
         return true;
       } catch (err) {
-        return null;
+        try {
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: bodyStr,
+          });
+          return true;
+        } catch (fallbackErr) {
+          return null;
+        }
       }
     }
 
-    async function syncFromGasOnLoad_() {
+    async function syncFromGasOnLoad_(showFeedback) {
       const endpoint = getGasWebAppUrl();
       if (!endpoint) return;
       try {
-        const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+        const sep = endpoint.includes("?") ? "&" : "?";
+        const res = await fetch(`${endpoint}${sep}t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
 
         let changed = false;
+        if (data.testDate && String(data.testDate).trim()) {
+          state.testDate = String(data.testDate).trim();
+          const dateInput = document.getElementById("adminTestDateInput");
+          if (dateInput) {
+            dateInput.value = state.testDate;
+          }
+          changed = true;
+        }
         if (Array.isArray(data.participants)) {
           state.participants = data.participants;
           changed = true;
@@ -919,8 +1034,13 @@
           saveState();
           renderAdmin();
         }
+        if (showFeedback) {
+          showToast("スプレッドシートの最新データを読み込みました！");
+        }
       } catch (err) {
-        // 通信失敗時はローカル保存データを維持
+        if (showFeedback) {
+          showToast("読み込みに失敗しました。デプロイ設定（全員アクセス可）をご確認ください");
+        }
       }
     }
 
@@ -1196,6 +1316,9 @@
                 <p class="section-sub">「うまさより楽しむ」みんなのBUKATSU KIDSバスケの記録をCSV出力・スプシ貼り付け用に整えます。</p>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" id="adminSyncNowBtn" class="btn btn-soft-green">
+                  🔄 スプシ最新読込
+                </button>
                 <button type="button" id="adminCopyTsvBtn" class="btn btn-soft-green">
                   📋 スプシ用コピー
                 </button>
@@ -1379,6 +1502,13 @@
     }
 
     function bindSubTabEvents() {
+      const syncBtn = document.getElementById("adminSyncNowBtn");
+      if (syncBtn) {
+        syncBtn.addEventListener("click", () => {
+          syncFromGasOnLoad_(true);
+        });
+      }
+
       const csvBtn = document.getElementById("adminDownloadCsvBtn");
       if (csvBtn) csvBtn.addEventListener("click", exportCsv);
 
@@ -1497,12 +1627,54 @@
     }
 
     function initAdminApp() {
+      const helpBackdrop = document.getElementById("adminHelpModalBackdrop");
+      const openHelpBtn = document.getElementById("openAdminHelpModalBtn");
+      const closeHelpBtn = document.getElementById("closeAdminHelpModalBtn");
+      const closeHelpXBtn = document.getElementById("closeAdminHelpModalXBtn");
+
+      const openHelpModal = () => {
+        if (!helpBackdrop) return;
+        helpBackdrop.style.display = "flex";
+        helpBackdrop.classList.add("show");
+      };
+
+      const closeHelpModal = () => {
+        if (!helpBackdrop) return;
+        helpBackdrop.classList.remove("show");
+        helpBackdrop.style.display = "none";
+      };
+
+      if (openHelpBtn) {
+        openHelpBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openHelpModal();
+        });
+      }
+      if (closeHelpBtn) closeHelpBtn.addEventListener("click", closeHelpModal);
+      if (closeHelpXBtn) closeHelpXBtn.addEventListener("click", closeHelpModal);
+      if (helpBackdrop) {
+        helpBackdrop.addEventListener("click", (e) => {
+          if (e.target === helpBackdrop) closeHelpModal();
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeHelpModal();
+        }
+      });
+
       const dateInput = document.getElementById("adminTestDateInput");
       if (dateInput) {
         dateInput.value = state.testDate || getTodayString();
         dateInput.addEventListener("change", (e) => {
-          state.testDate = e.target.value || getTodayString();
+          const nextDate = String(e.target.value || "").trim() || getTodayString();
+          state.testDate = nextDate;
+          saveState();
+          postToGas_({ action: "saveTestDate", testDate: state.testDate });
           renderAdmin();
+          showToast(`テスト開催日を ${state.testDate} に設定しました！`);
         });
       }
 
@@ -1517,7 +1689,11 @@
       syncFromGasOnLoad_();
     }
 
-    initAdminApp();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initAdminApp);
+    } else {
+      initAdminApp();
+    }
   </script>
 </body>
 </html>
