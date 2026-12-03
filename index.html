@@ -293,6 +293,74 @@
       box-shadow: 0 1px 0 #cbd5e1;
     }
 
+    .help-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 2.5px solid #0284c7;
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+      color: var(--white);
+      font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0369a1, 0 8px 14px rgba(14, 165, 233, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .help-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0369a1;
+    }
+
+    .help-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .help-modal-backdrop.show {
+      display: flex;
+    }
+
+    .help-modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 3px solid var(--clover-400);
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 0 rgba(47, 179, 93, 0.22), 0 20px 40px rgba(15, 23, 42, 0.28);
+    }
+
+    .help-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .help-step-item {
+      background: var(--clover-50);
+      border: 2px solid var(--clover-200);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
     .btn-soft-green {
       background: var(--clover-100);
       color: var(--clover-800);
@@ -842,9 +910,12 @@
 
       <div class="controls-right">
         <div class="date-box">
-          <label for="testDateInput" class="date-label">📅 テストのひづけ</label>
-          <input id="testDateInput" type="date" class="date-input" />
+          <span class="date-label">📅 テストのひづけ（運営設定）</span>
+          <div id="testDateDisplay" class="date-input" aria-live="polite"></div>
         </div>
+        <button type="button" id="openHelpModalBtn" class="help-btn" aria-label="アプリの使い方を表示" title="つかいかた">
+          ？
+        </button>
       </div>
     </header>
 
@@ -864,6 +935,27 @@
     </nav>
 
     <main id="appContent"></main>
+  </div>
+
+  <div id="helpModalBackdrop" class="help-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="help-modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 id="helpModalTitle" class="section-title" style="margin:0;">❓ このアプリの つかいかた</h2>
+        <button type="button" id="closeHelpModalXBtn" class="btn btn-secondary" style="padding:6px 12px; min-height:36px;">✕</button>
+      </div>
+      <p class="section-sub">0点なしの「1〜10点」かんさん（7種目・70点まんてん）で、みんなでたのしく記録しよう！</p>
+
+      <div class="help-step-list">
+        <div class="help-step-item">① なまえ・くぶん・がくねん（おとなは ねんれいそう）をえらんで「とうろくして スタート！」を押すよ。</div>
+        <div class="help-step-item">② 「きろくを いれる ひと」と「7つの しゅもく」をえらんで、すうじを入れて「きろくを ほぞんする！」を押そう。</div>
+        <div class="help-step-item">③ 「🏆 ランキング＆平均」でみんなのじゅんいや平均、「🌟 じぶんの記録」で自分の点数とシェア用テキストが見られるよ。</div>
+        <div class="help-step-item">④ まちがえてとうろくしたときは「🗑️ まちがえて とうろくした人を けす」からすぐけせるよ。</div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" id="closeHelpModalBtn" class="btn btn-primary">わかった！とじる</button>
+      </div>
+    </div>
   </div>
 
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
@@ -1197,12 +1289,9 @@
 
     function getGasWebAppUrl() {
       try {
-        const custom = localStorage.getItem(GAS_URL_STORAGE_KEY);
-        if (custom && String(custom).trim()) {
-          return String(custom).trim();
-        }
+        localStorage.setItem(GAS_URL_STORAGE_KEY, DEFAULT_GAS_WEB_APP_URL);
       } catch (e) {
-        // ストレージアクセス失敗時はデフォルトURLを使用
+        // ストレージ制限時もデフォルトURLを使用
       }
       return DEFAULT_GAS_WEB_APP_URL;
     }
@@ -1210,16 +1299,35 @@
     async function postToGas_(payload) {
       const endpoint = getGasWebAppUrl();
       if (!endpoint) return null;
+      const bodyStr = JSON.stringify(payload);
       try {
-        await fetch(endpoint, {
+        const res = await fetch(endpoint, {
           method: "POST",
-          mode: "no-cors",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
+          body: bodyStr,
         });
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.testDate) {
+            state.testDate = String(data.testDate).trim();
+            saveState();
+            updateTestDateDisplay();
+          }
+        }
         return true;
       } catch (err) {
-        return null;
+        try {
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: bodyStr,
+          });
+          return true;
+        } catch (fallbackErr) {
+          return null;
+        }
       }
     }
 
@@ -1227,12 +1335,22 @@
       const endpoint = getGasWebAppUrl();
       if (!endpoint) return;
       try {
-        const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+        const sep = endpoint.includes("?") ? "&" : "?";
+        const res = await fetch(`${endpoint}${sep}t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
 
         let changed = false;
+        if (data.testDate && String(data.testDate).trim()) {
+          state.testDate = String(data.testDate).trim();
+          updateTestDateDisplay();
+          changed = true;
+        }
         if (Array.isArray(data.participants)) {
           state.participants = data.participants;
           if (
@@ -2645,72 +2763,69 @@
       }
     }
 
+    function updateTestDateDisplay() {
+      const displayEl = document.getElementById("testDateDisplay");
+      if (!displayEl) return;
+      const rawDate = state.testDate || getTodayString();
+      displayEl.textContent = rawDate.replace(/-/g, "/");
+    }
+
     function setupGlobalEvents() {
       syncAdminAccessFromUrl();
+      updateTestDateDisplay();
 
-      const dateInput = document.getElementById("testDateInput");
-      if (dateInput) {
-        dateInput.value = state.testDate || getTodayString();
-        dateInput.addEventListener("change", (e) => {
-          state.testDate = e.target.value || getTodayString();
-          render();
+      const helpBackdrop = document.getElementById("helpModalBackdrop");
+      const openHelpBtn = document.getElementById("openHelpModalBtn");
+      const closeHelpBtn = document.getElementById("closeHelpModalBtn");
+      const closeHelpXBtn = document.getElementById("closeHelpModalXBtn");
+
+      const openHelpModal = () => {
+        if (!helpBackdrop) return;
+        helpBackdrop.style.display = "flex";
+        helpBackdrop.classList.add("show");
+      };
+
+      const closeHelpModal = () => {
+        if (!helpBackdrop) return;
+        helpBackdrop.classList.remove("show");
+        helpBackdrop.style.display = "none";
+      };
+
+      if (openHelpBtn) {
+        openHelpBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openHelpModal();
+        });
+      }
+      if (closeHelpBtn) closeHelpBtn.addEventListener("click", closeHelpModal);
+      if (closeHelpXBtn) closeHelpXBtn.addEventListener("click", closeHelpModal);
+      if (helpBackdrop) {
+        helpBackdrop.addEventListener("click", (e) => {
+          if (e.target === helpBackdrop) closeHelpModal();
         });
       }
 
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeHelpModal();
+        }
+      });
+
       document.querySelectorAll(".nav-tab").forEach((btn) => {
         btn.addEventListener("click", (e) => {
-          const tab = e.currentTarget.dataset.tab;
-          if (tab === "admin" && !state.isAdminUnlocked) {
-            state.activeTab = "input";
-            render();
-            return;
-          }
-          if (tab) {
-            state.activeTab = tab;
+          const nextTab = e.currentTarget.dataset.tab;
+          if (nextTab) {
+            state.activeTab = nextTab;
             render();
           }
         });
       });
-
-      const toggleAdminBtn = document.getElementById("toggleAdminModeBtn");
-      if (toggleAdminBtn) {
-        toggleAdminBtn.addEventListener("click", () => {
-          if (state.isAdminUnlocked) {
-            state.isAdminUnlocked = false;
-            adminUnlockConfirmArmed = false;
-            if (adminUnlockTimer) clearTimeout(adminUnlockTimer);
-            if (state.activeTab === "admin") {
-              state.activeTab = "input";
-            }
-            render();
-            showToast("参加者画面にもどしました");
-            return;
-          }
-
-          if (!adminUnlockConfirmArmed) {
-            adminUnlockConfirmArmed = true;
-            toggleAdminBtn.textContent = "もう一度押すと運営モードを開く";
-            showToast("運営・基準設定を開くには、もう一度押してください");
-            if (adminUnlockTimer) clearTimeout(adminUnlockTimer);
-            adminUnlockTimer = setTimeout(() => {
-              adminUnlockConfirmArmed = false;
-              updateAdminTabVisibility();
-            }, 3500);
-            return;
-          }
-
-          adminUnlockConfirmArmed = false;
-          if (adminUnlockTimer) clearTimeout(adminUnlockTimer);
-          state.isAdminUnlocked = true;
-          state.activeTab = "admin";
-          render();
-          showToast("運営・基準設定モードを開きました");
-        });
-      }
     }
 
     function render() {
       saveState();
+      updateTestDateDisplay();
       updateAdminTabVisibility();
 
       document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -2737,9 +2852,17 @@
       }
     }
 
-    setupGlobalEvents();
-    render();
-    syncFromGasOnLoad_();
+    function initParticipantApp() {
+      setupGlobalEvents();
+      render();
+      syncFromGasOnLoad_();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initParticipantApp);
+    } else {
+      initParticipantApp();
+    }
   </script>
 </body>
 </html>
