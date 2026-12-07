@@ -216,8 +216,8 @@
     }
 
     .help-btn {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
       border: 2.5px solid #0284c7;
       background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
@@ -303,7 +303,7 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -566,7 +566,7 @@
         </div>
         <h1 class="main-title">KIDSバスケ スポーツテスト 管理画面</h1>
         <p class="sub-desc">
-          学年別（年中〜小6）・おとな年齢層別の1〜10点基準設定、参加者確認、CSV出力を行います。
+          開催日設定、学年別（年中〜小6）・おとな年齢層別の1〜10点基準設定、参加者確認、CSV出力を行います。
         </p>
       </div>
 
@@ -577,7 +577,7 @@
           <div id="adminTestDateJpPreview" style="font-size:12px; font-weight:900; color:#92400e; margin-top:2px;"></div>
         </div>
         <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">
-          🏀 参加者フォームへ
+          🏀 参加者アプリへ
         </a>
         <button type="button" id="openAdminHelpModalBtn" class="help-btn" aria-label="管理画面の使い方を表示" title="管理画面の使い方">
           ？
@@ -609,10 +609,10 @@
       <p class="section-sub">開催日の設定、1〜10点の基準値調整、参加者データの確認・出力ができます。</p>
 
       <div class="help-step-list">
-        <div class="help-step-item">① 右上の「📅 テスト開催日」を変更すると、参加者アプリの開催日表示や出力データの日付に反映されます。</div>
-        <div class="help-step-item">② 「📋 参加者・データ出力」では、参加状況の確認・個別削除・CSVダウンロード・スプシ用コピー・日本語シート準備ができます。</div>
-        <div class="help-step-item">③ 「🎯 学年・年齢層別 基準設定」では、年中〜小6およびおとな年齢層ごとの「1点」「10点」基準を編集できます。</div>
-        <div class="help-step-item">④ 「🏆 集計ランキング確認」では、現在の基準値にもとづく総合スコア順位を確認・管理できます。</div>
+        <div class="help-step-item">① 右上の「📅 テスト開催日」を変更すると、スプレッドシート経由で参加者アプリ（index.html）の開催日表示にも自動反映されます。</div>
+        <div class="help-step-item">② 「📋 参加者・データ出力」では、スプシ最新読込・個別削除・CSVダウンロード・スプシ用コピー・日本語シート準備ができます。</div>
+        <div class="help-step-item">③ 「🎯 学年・年齢層別 基準設定」では、年中〜小6およびおとな年齢層ごとの「1点」「10点」基準を編集・初期化できます。</div>
+        <div class="help-step-item">④ 「🏆 集計ランキング確認」では、現在の基準値にもとづく総合スコア順位を確認できます。</div>
       </div>
 
       <div style="display:flex; justify-content:flex-end;">
@@ -623,10 +623,10 @@
 
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
-  <script>
-    // 最新デプロイURL（日本語シート・開催日同期対応）
+  <script type="text/javascript">
     const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
     const GAS_URL_STORAGE_KEY = "minnano_bukatsu_kids_sportstest_gas_url";
+    // 最新GASウェブアプリURL
     const DEFAULT_GAS_WEB_APP_URL =
       "https://script.google.com/macros/s/AKfycbzZcwJbifASMqEMFZ-Zah02OxPa3Ol7_eXCgD7Ni1mO0jmQu4QvRz3uwNtMItKi739IYA/exec";
     const CHILD_GRADES = ["年中", "年長", "小1", "小2", "小3", "小4", "小5", "小6"];
@@ -640,6 +640,7 @@
         shortName: "反復横跳び",
         unit: "回",
         direction: "higher",
+        hint: "20秒間でラインをこえた回数（多いほど高得点！）",
         childMin1: 8,
         childMax10: 45,
         adultMin1: 18,
@@ -652,6 +653,7 @@
         shortName: "上体反らし",
         unit: "cm",
         direction: "higher",
+        hint: "あごをグッと上げた高さ（大きいほど高得点！）",
         childMin1: 10,
         childMax10: 55,
         adultMin1: 15,
@@ -664,6 +666,7 @@
         shortName: "立ち幅跳び",
         unit: "cm",
         direction: "higher",
+        hint: "両足でジャーンプしたきょり（大きいほど高得点！）",
         childMin1: 50,
         childMax10: 180,
         adultMin1: 90,
@@ -676,10 +679,11 @@
         shortName: "バランス",
         unit: "秒",
         direction: "higher",
+        hint: "目を閉じて両手を広げて片足立ち（まず右足→次に左足を測定し、長い方の秒数！）",
         childMin1: 2,
-        childMax10: 30,
-        adultMin1: 4,
-        adultMax10: 45,
+        childMax10: 25,
+        adultMin1: 3,
+        adultMax10: 35,
       },
       {
         id: "court_run",
@@ -688,10 +692,11 @@
         shortName: "コート走",
         unit: "秒",
         direction: "lower",
-        childMin1: 8.5,
-        childMax10: 4.0,
-        adultMin1: 7.0,
-        adultMax10: 3.3,
+        hint: "エンドラインスタート→戻ってEL→FT→戻ってEL→センター→戻ってEL→逆FT→戻ってEL→逆EL→ELゴールのタイム（速いほど高得点！）",
+        childMin1: 35.0,
+        childMax10: 18.0,
+        adultMin1: 28.0,
+        adultMax10: 14.5,
       },
       {
         id: "ball_throw",
@@ -700,10 +705,11 @@
         shortName: "ボール投げ",
         unit: "m",
         direction: "higher",
+        hint: "エンドラインからステージ側へ2回投げて一番遠い距離（エンドラインを踏んだらミス）",
         childMin1: 1.5,
-        childMax10: 25.0,
+        childMax10: 18.0,
         adultMin1: 4.0,
-        adultMax10: 35.0,
+        adultMax10: 28.0,
       },
       {
         id: "shoot_challenge",
@@ -712,10 +718,11 @@
         shortName: "シュート",
         unit: "本",
         direction: "higher",
+        hint: "フリースロー10本中に入った本数（届かない人は一歩前など届く距離でOK！）",
         childMin1: 1,
         childMax10: 10,
         adultMin1: 1,
-        adultMax10: 15,
+        adultMax10: 10,
       },
     ];
 
@@ -727,7 +734,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // スプレッドシートのDate文字列や各種日付表記を YYYY-MM-DD に正規化する
     function normalizeDateString(raw) {
       if (!raw) return getTodayString();
       const str = String(raw).trim();
@@ -761,7 +767,6 @@
       return getTodayString();
     }
 
-    // 日付を「2026年12月21日（月）」形式の日本語表記に変換する
     function formatDateJapanese(raw) {
       const ymd = normalizeDateString(raw);
       const parts = ymd.split("-");
@@ -787,7 +792,6 @@
       const isLower = ev.direction === "lower";
       const roundVal = (n) => Math.round(n * 100) / 100;
 
-      // 全国体力テスト（新体力テスト）の学年別成長カーブを参考に、年中〜小6の1点・10点基準を設定
       const gradePresets = {
         shuttle_side: {
           年中: { min1: 6, max10: 26 },
@@ -820,44 +824,44 @@
           小6: { min1: 115, max10: 245 },
         },
         balance: {
-          年中: { min1: 2, max10: 20 },
-          年長: { min1: 3, max10: 25 },
-          小1: { min1: 4, max10: 30 },
-          小2: { min1: 5, max10: 35 },
-          小3: { min1: 6, max10: 40 },
-          小4: { min1: 7, max10: 45 },
-          小5: { min1: 8, max10: 50 },
-          小6: { min1: 9, max10: 55 },
+          年中: { min1: 1, max10: 12 },
+          年長: { min1: 1.5, max10: 15 },
+          小1: { min1: 2, max10: 18 },
+          小2: { min1: 2, max10: 20 },
+          小3: { min1: 3, max10: 22 },
+          小4: { min1: 3, max10: 25 },
+          小5: { min1: 4, max10: 28 },
+          小6: { min1: 4, max10: 30 },
         },
         court_run: {
-          年中: { min1: 9.5, max10: 5.2 },
-          年長: { min1: 9.0, max10: 4.8 },
-          小1: { min1: 8.5, max10: 4.5 },
-          小2: { min1: 8.0, max10: 4.2 },
-          小3: { min1: 7.5, max10: 4.0 },
-          小4: { min1: 7.0, max10: 3.8 },
-          小5: { min1: 6.6, max10: 3.6 },
-          小6: { min1: 6.2, max10: 3.4 },
+          年中: { min1: 45.0, max10: 24.0 },
+          年長: { min1: 40.0, max10: 21.0 },
+          小1: { min1: 36.0, max10: 19.0 },
+          小2: { min1: 33.0, max10: 17.5 },
+          小3: { min1: 30.0, max10: 16.0 },
+          小4: { min1: 28.0, max10: 15.0 },
+          小5: { min1: 26.0, max10: 14.0 },
+          小6: { min1: 24.0, max10: 13.0 },
         },
         ball_throw: {
-          年中: { min1: 1.5, max10: 12.0 },
-          年長: { min1: 2.0, max10: 15.0 },
-          小1: { min1: 2.5, max10: 18.0 },
-          小2: { min1: 3.0, max10: 21.0 },
-          小3: { min1: 4.0, max10: 24.0 },
-          小4: { min1: 5.0, max10: 27.0 },
-          小5: { min1: 6.0, max10: 30.0 },
-          小6: { min1: 7.0, max10: 34.0 },
+          年中: { min1: 1.0, max10: 8.0 },
+          年長: { min1: 1.5, max10: 10.0 },
+          小1: { min1: 2.0, max10: 12.0 },
+          小2: { min1: 2.5, max10: 14.0 },
+          小3: { min1: 3.0, max10: 16.0 },
+          小4: { min1: 4.0, max10: 19.0 },
+          小5: { min1: 5.0, max10: 22.0 },
+          小6: { min1: 6.0, max10: 25.0 },
         },
         shoot_challenge: {
-          年中: { min1: 1, max10: 7 },
-          年長: { min1: 1, max10: 8 },
-          小1: { min1: 1, max10: 9 },
-          小2: { min1: 1, max10: 10 },
-          小3: { min1: 2, max10: 11 },
-          小4: { min1: 2, max10: 12 },
-          小5: { min1: 2, max10: 13 },
-          小6: { min1: 3, max10: 14 },
+          年中: { min1: 1, max10: 6 },
+          年長: { min1: 1, max10: 7 },
+          小1: { min1: 1, max10: 8 },
+          小2: { min1: 1, max10: 9 },
+          小3: { min1: 1, max10: 10 },
+          小4: { min1: 1, max10: 10 },
+          小5: { min1: 2, max10: 10 },
+          小6: { min1: 2, max10: 10 },
         },
       };
 
@@ -962,7 +966,7 @@
           Array.isArray(parsed.events) && parsed.events.length === DEFAULT_EVENTS.length
             ? parsed.events.map((ev, idx) => {
                 const fallback = DEFAULT_EVENTS[idx];
-                const mergedBase = { ...fallback, ...ev };
+                const mergedBase = { ...fallback, ...ev, hint: fallback.hint };
                 return {
                   ...mergedBase,
                   gradeCriteria:
@@ -994,6 +998,8 @@
 
     let state = loadState();
     let toastTimer = null;
+    let resetArmed = false;
+    let resetArmTimer = null;
 
     function saveState() {
       try {
@@ -1007,7 +1013,7 @@
       try {
         localStorage.setItem(GAS_URL_STORAGE_KEY, DEFAULT_GAS_WEB_APP_URL);
       } catch (e) {
-        // ストレージ制限時もデフォルトURLを使用
+        // デフォルトURLを使用
       }
       return DEFAULT_GAS_WEB_APP_URL;
     }
@@ -1073,7 +1079,7 @@
         if (Array.isArray(data.events) && data.events.length === DEFAULT_EVENTS.length) {
           state.events = data.events.map((ev, idx) => {
             const fallback = DEFAULT_EVENTS[idx];
-            const mergedBase = { ...fallback, ...ev };
+            const mergedBase = { ...fallback, ...ev, hint: fallback.hint };
             return {
               ...mergedBase,
               gradeCriteria:
@@ -1097,7 +1103,7 @@
         }
       } catch (err) {
         if (showFeedback) {
-          showToast("読み込みに失敗しました。デプロイ設定（全員アクセス可）をご確認ください");
+          showToast("読み込みに失敗しました。デプロイ設定をご確認ください");
         }
       }
     }
@@ -1264,7 +1270,7 @@
       showToast("CSVをダウンロードしました！");
     }
 
-    function copySpreadsheetTsv() {
+    async function copySpreadsheetTsv() {
       if (state.participants.length === 0) {
         showToast("コピーする参加者の記録がありません");
         return;
@@ -1299,6 +1305,17 @@
       });
 
       const tsvText = [headers.join("\t"), ...rows].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(tsvText);
+          showToast("スプレッドシート貼り付け用データをコピーしました！");
+          return;
+        } catch (err) {
+          // フォールバックへ
+        }
+      }
+
       const tempArea = document.createElement("textarea");
       tempArea.value = tsvText;
       tempArea.setAttribute("readonly", "");
@@ -1335,7 +1352,7 @@
         totalPeople === 0
           ? `<div class="empty-banner" style="margin-top:14px;">
               現在、登録されている参加者は <strong>0人</strong> です。<br />
-              参加者フォーム（<code>index.html</code>）から登録・入力されるとここに表示されます。
+              参加者アプリ（<code>index.html</code>）から登録・入力されるとここに表示されます。
             </div>`
           : `<div class="rank-list" style="margin-top:14px;">${state.participants
               .map((p, idx) => {
@@ -1370,8 +1387,8 @@
           <section class="card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
               <div>
-                <h2 class="section-title">📊 参加状況・データ管理（たぬち＆運営サポート）</h2>
-                <p class="section-sub">「うまさより楽しむ」みんなのBUKATSU KIDSバスケの記録をCSV出力・スプシ貼り付け用に整えます。</p>
+                <h2 class="section-title">📊 参加状況・データ管理</h2>
+                <p class="section-sub">「うまさより楽しむ」みんなのBUKATSU KIDSバスケの記録をスプシ同期・CSV出力します。</p>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <button type="button" id="adminSyncNowBtn" class="btn btn-soft-green">
@@ -1382,6 +1399,9 @@
                 </button>
                 <button type="button" id="adminInitJpSheetsBtn" class="btn btn-soft-green">
                   🇯🇵 日本語シート準備
+                </button>
+                <button type="button" id="adminResetAllBtn" class="btn btn-secondary" style="padding:8px 14px; font-size:12px;">
+                  🗑️ 全員リセット(0人)
                 </button>
                 <button type="button" id="adminDownloadCsvBtn" class="btn btn-primary">
                   📥 CSVをダウンロード
@@ -1447,9 +1467,10 @@
 
           return `
             <tr>
-              <td><strong>${escapeHtml(ev.icon || "🏀")} ${escapeHtml(
-            ev.name
-          )}</strong>（${escapeHtml(ev.unit)}）</td>
+              <td>
+                <strong>${escapeHtml(ev.icon || "🏀")} ${escapeHtml(ev.name)}</strong>（${escapeHtml(ev.unit)}）
+                <div style="font-size:11px; color:#64748b; font-weight:700; white-space:normal; max-width:260px;">${escapeHtml(ev.hint || "")}</div>
+              </td>
               <td>${ev.direction === "lower" ? "速いほど良" : "大きいほど良"}</td>
               <td><input type="number" step="any" class="num-input" data-crit-ev="${escapeHtml(
                 ev.id
@@ -1495,7 +1516,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>種目</th>
+                  <th>種目・測定ルール</th>
                   <th>向き</th>
                   <th>${escapeHtml(selectedGrade)} 1点</th>
                   <th>${escapeHtml(selectedGrade)} 10点</th>
@@ -1581,6 +1602,35 @@
         });
       }
 
+      const resetAllBtn = document.getElementById("adminResetAllBtn");
+      if (resetAllBtn) {
+        resetAllBtn.addEventListener("click", () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            resetAllBtn.textContent = "⚠️ もう一度押すと0人に初期化";
+            showToast("全員のデータを消去するには、もう一度押してください");
+            if (resetArmTimer) clearTimeout(resetArmTimer);
+            resetArmTimer = setTimeout(() => {
+              resetArmed = false;
+              resetAllBtn.textContent = "🗑️ 全員リセット(0人)";
+            }, 3500);
+            return;
+          }
+          resetArmed = false;
+          if (resetArmTimer) clearTimeout(resetArmTimer);
+          state.participants = [];
+          state.selectedParticipantId = "";
+          saveState();
+          postToGas_({
+            action: "replaceAllParticipants",
+            testDate: state.testDate,
+            participants: [],
+          });
+          renderAdmin();
+          showToast("参加者データを0人にリセットしました");
+        });
+      }
+
       document.querySelectorAll("[data-delete-person]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           const id = e.currentTarget.dataset.deletePerson;
@@ -1656,7 +1706,7 @@
           saveState();
           postToGas_({ action: "saveCriteria", events: state.events });
           renderAdmin();
-          showToast("基準値を初期値にもどしました");
+          showToast("最新測定ルールに合わせて基準値を初期値にもどしました！");
         });
       }
     }
