@@ -626,7 +626,7 @@
   <script type="text/javascript">
     const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
     const GAS_URL_STORAGE_KEY = "minnano_bukatsu_kids_sportstest_gas_url";
-    // 最新GASウェブアプリURL
+    // 最新GASウェブアプリURL（バランス右足・左足2回記録＆開催日同期対応）
     const DEFAULT_GAS_WEB_APP_URL =
       "https://script.google.com/macros/s/AKfycbzZcwJbifASMqEMFZ-Zah02OxPa3Ol7_eXCgD7Ni1mO0jmQu4QvRz3uwNtMItKi739IYA/exec";
     const CHILD_GRADES = ["年中", "年長", "小1", "小2", "小3", "小4", "小5", "小6"];
@@ -640,11 +640,12 @@
         shortName: "反復横跳び",
         unit: "回",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "20秒間でラインをこえた回数（多いほど高得点！）",
-        childMin1: 8,
-        childMax10: 45,
-        adultMin1: 18,
-        adultMax10: 65,
+        childMin1: 19,
+        childMax10: 46,
+        adultMin1: 26,
+        adultMax10: 60,
       },
       {
         id: "back_extension",
@@ -653,10 +654,11 @@
         shortName: "上体反らし",
         unit: "cm",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "あごをグッと上げた高さ（大きいほど高得点！）",
-        childMin1: 10,
-        childMax10: 55,
-        adultMin1: 15,
+        childMin1: 18,
+        childMax10: 48,
+        adultMin1: 23,
         adultMax10: 60,
       },
       {
@@ -666,11 +668,12 @@
         shortName: "立ち幅跳び",
         unit: "cm",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "両足でジャーンプしたきょり（大きいほど高得点！）",
-        childMin1: 50,
-        childMax10: 180,
-        adultMin1: 90,
-        adultMax10: 240,
+        childMin1: 90,
+        childMax10: 170,
+        adultMin1: 120,
+        adultMax10: 235,
       },
       {
         id: "balance",
@@ -679,11 +682,12 @@
         shortName: "バランス",
         unit: "秒",
         direction: "higher",
-        hint: "目を閉じて両手を広げて片足立ち（まず右足→次に左足を測定し、長い方の秒数！）",
-        childMin1: 2,
-        childMax10: 25,
-        adultMin1: 3,
-        adultMax10: 35,
+        criteriaVersion: 3,
+        hint: "目を閉じて両手を広げて片足立ち（①右足・②左足の2回とも記録！左右それぞれの点数の平均がスコア）",
+        childMin1: 4.0,
+        childMax10: 43.0,
+        adultMin1: 6.0,
+        adultMax10: 74.0,
       },
       {
         id: "court_run",
@@ -692,6 +696,7 @@
         shortName: "コート走",
         unit: "秒",
         direction: "lower",
+        criteriaVersion: 3,
         hint: "エンドラインスタート→戻ってEL→FT→戻ってEL→センター→戻ってEL→逆FT→戻ってEL→逆EL→ELゴールのタイム（速いほど高得点！）",
         childMin1: 35.0,
         childMax10: 18.0,
@@ -705,6 +710,7 @@
         shortName: "ボール投げ",
         unit: "m",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "エンドラインからステージ側へ2回投げて一番遠い距離（エンドラインを踏んだらミス）",
         childMin1: 1.5,
         childMax10: 18.0,
@@ -718,6 +724,7 @@
         shortName: "シュート",
         unit: "本",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "フリースロー10本中に入った本数（届かない人は一歩前など届く距離でOK！）",
         childMin1: 1,
         childMax10: 10,
@@ -794,44 +801,44 @@
 
       const gradePresets = {
         shuttle_side: {
-          年中: { min1: 6, max10: 26 },
-          年長: { min1: 8, max10: 32 },
-          小1: { min1: 10, max10: 38 },
-          小2: { min1: 12, max10: 44 },
-          小3: { min1: 14, max10: 49 },
-          小4: { min1: 16, max10: 54 },
-          小5: { min1: 18, max10: 59 },
-          小6: { min1: 20, max10: 64 },
+          年中: { min1: 8, max10: 26 },
+          年長: { min1: 10, max10: 31 },
+          小1: { min1: 13, max10: 37 },
+          小2: { min1: 16, max10: 42 },
+          小3: { min1: 19, max10: 46 },
+          小4: { min1: 22, max10: 50 },
+          小5: { min1: 25, max10: 54 },
+          小6: { min1: 28, max10: 58 },
         },
         back_extension: {
-          年中: { min1: 8, max10: 35 },
-          年長: { min1: 10, max10: 42 },
-          小1: { min1: 12, max10: 48 },
-          小2: { min1: 14, max10: 53 },
-          小3: { min1: 16, max10: 58 },
-          小4: { min1: 18, max10: 63 },
-          小5: { min1: 20, max10: 68 },
-          小6: { min1: 22, max10: 72 },
+          年中: { min1: 10, max10: 32 },
+          年長: { min1: 12, max10: 36 },
+          小1: { min1: 14, max10: 40 },
+          小2: { min1: 16, max10: 44 },
+          小3: { min1: 18, max10: 48 },
+          小4: { min1: 20, max10: 53 },
+          小5: { min1: 22, max10: 58 },
+          小6: { min1: 24, max10: 62 },
         },
         standing_long_jump: {
-          年中: { min1: 45, max10: 125 },
-          年長: { min1: 55, max10: 145 },
-          小1: { min1: 65, max10: 165 },
-          小2: { min1: 75, max10: 185 },
-          小3: { min1: 85, max10: 200 },
-          小4: { min1: 95, max10: 215 },
-          小5: { min1: 105, max10: 230 },
-          小6: { min1: 115, max10: 245 },
+          年中: { min1: 50, max10: 115 },
+          年長: { min1: 60, max10: 130 },
+          小1: { min1: 70, max10: 145 },
+          小2: { min1: 80, max10: 158 },
+          小3: { min1: 90, max10: 170 },
+          小4: { min1: 100, max10: 180 },
+          小5: { min1: 110, max10: 190 },
+          小6: { min1: 118, max10: 200 },
         },
         balance: {
-          年中: { min1: 1, max10: 12 },
-          年長: { min1: 1.5, max10: 15 },
-          小1: { min1: 2, max10: 18 },
-          小2: { min1: 2, max10: 20 },
-          小3: { min1: 3, max10: 22 },
-          小4: { min1: 3, max10: 25 },
-          小5: { min1: 4, max10: 28 },
-          小6: { min1: 4, max10: 30 },
+          年中: { min1: 1.5, max10: 12.0 },
+          年長: { min1: 2.0, max10: 16.0 },
+          小1: { min1: 2.5, max10: 23.0 },
+          小2: { min1: 3.0, max10: 31.0 },
+          小3: { min1: 4.0, max10: 43.0 },
+          小4: { min1: 5.0, max10: 51.0 },
+          小5: { min1: 7.0, max10: 78.0 },
+          小6: { min1: 8.0, max10: 90.0 },
         },
         court_run: {
           年中: { min1: 45.0, max10: 24.0 },
@@ -903,6 +910,40 @@
     }
 
     function buildDefaultAgeCriteria(ev) {
+      const agePresets = {
+        shuttle_side: {
+          "20代": { min1: 28, max10: 63 },
+          "30代": { min1: 26, max10: 60 },
+          "40代": { min1: 24, max10: 56 },
+          "50代以上": { min1: 20, max10: 50 },
+        },
+        back_extension: {
+          "20代": { min1: 25, max10: 64 },
+          "30代": { min1: 23, max10: 60 },
+          "40代": { min1: 20, max10: 56 },
+          "50代以上": { min1: 17, max10: 50 },
+        },
+        standing_long_jump: {
+          "20代": { min1: 125, max10: 245 },
+          "30代": { min1: 120, max10: 235 },
+          "40代": { min1: 110, max10: 220 },
+          "50代以上": { min1: 95, max10: 200 },
+        },
+        balance: {
+          "20代": { min1: 7.0, max10: 85.0 },
+          "30代": { min1: 6.0, max10: 74.0 },
+          "40代": { min1: 5.0, max10: 55.0 },
+          "50代以上": { min1: 3.0, max10: 37.0 },
+        },
+      };
+
+      if (agePresets[ev.id]) {
+        return AGE_BRACKETS.reduce((acc, bracket) => {
+          acc[bracket] = { ...agePresets[ev.id][bracket] };
+          return acc;
+        }, {});
+      }
+
       const aMin = Number(ev.adultMin1);
       const aMax = Number(ev.adultMax10);
       const isLower = ev.direction === "lower";
@@ -933,21 +974,46 @@
       return result;
     }
 
+    function mergeEventWithDefaults_(ev, fallbackEv) {
+      const needsUpgrade =
+        fallbackEv.criteriaVersion &&
+        (!ev || !ev.criteriaVersion || Number(ev.criteriaVersion) < Number(fallbackEv.criteriaVersion));
+
+      if (needsUpgrade) {
+        return {
+          ...fallbackEv,
+          gradeCriteria: buildDefaultGradeCriteria(fallbackEv),
+          ageCriteria: buildDefaultAgeCriteria(fallbackEv),
+        };
+      }
+
+      const mergedBase = {
+        ...fallbackEv,
+        ...ev,
+        hint: fallbackEv.hint,
+        criteriaVersion: fallbackEv.criteriaVersion || (ev && ev.criteriaVersion),
+      };
+      return {
+        ...mergedBase,
+        gradeCriteria:
+          ev && ev.gradeCriteria && typeof ev.gradeCriteria === "object"
+            ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
+            : buildDefaultGradeCriteria(mergedBase),
+        ageCriteria:
+          ev && ev.ageCriteria && typeof ev.ageCriteria === "object"
+            ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
+            : buildDefaultAgeCriteria(mergedBase),
+      };
+    }
+
     function createDefaultState() {
       return {
-        activeTab: "input",
+        testDate: getTodayString(),
         adminSubTab: "overview",
         adminGrade: "小1",
         adminBracket: "30代",
-        testDate: getTodayString(),
-        participants: [],
         selectedParticipantId: "",
-        selectedEventId: DEFAULT_EVENTS[0].id,
-        rankingMode: "child",
-        rankingEventId: DEFAULT_EVENTS[0].id,
-        regRole: "child",
-        regGrade: "小1",
-        regAgeGroup: "30代",
+        participants: [],
         events: DEFAULT_EVENTS.map((ev) => ({
           ...ev,
           gradeCriteria: buildDefaultGradeCriteria(ev),
@@ -964,21 +1030,7 @@
         const base = createDefaultState();
         const mergedEvents =
           Array.isArray(parsed.events) && parsed.events.length === DEFAULT_EVENTS.length
-            ? parsed.events.map((ev, idx) => {
-                const fallback = DEFAULT_EVENTS[idx];
-                const mergedBase = { ...fallback, ...ev, hint: fallback.hint };
-                return {
-                  ...mergedBase,
-                  gradeCriteria:
-                    ev.gradeCriteria && typeof ev.gradeCriteria === "object"
-                      ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
-                      : buildDefaultGradeCriteria(mergedBase),
-                  ageCriteria:
-                    ev.ageCriteria && typeof ev.ageCriteria === "object"
-                      ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
-                      : buildDefaultAgeCriteria(mergedBase),
-                };
-              })
+            ? parsed.events.map((ev, idx) => mergeEventWithDefaults_(ev, DEFAULT_EVENTS[idx]))
             : base.events;
 
         return {
@@ -1077,21 +1129,9 @@
           changed = true;
         }
         if (Array.isArray(data.events) && data.events.length === DEFAULT_EVENTS.length) {
-          state.events = data.events.map((ev, idx) => {
-            const fallback = DEFAULT_EVENTS[idx];
-            const mergedBase = { ...fallback, ...ev, hint: fallback.hint };
-            return {
-              ...mergedBase,
-              gradeCriteria:
-                ev.gradeCriteria && typeof ev.gradeCriteria === "object"
-                  ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
-                  : buildDefaultGradeCriteria(mergedBase),
-              ageCriteria:
-                ev.ageCriteria && typeof ev.ageCriteria === "object"
-                  ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
-                  : buildDefaultAgeCriteria(mergedBase),
-            };
-          });
+          state.events = data.events.map((ev, idx) =>
+            mergeEventWithDefaults_(ev, DEFAULT_EVENTS[idx])
+          );
           changed = true;
         }
         if (changed) {
@@ -1185,6 +1225,55 @@
       return Math.round((1.0 + 9.0 * clamped) * 10) / 10;
     }
 
+    function parseNumericRecord_(val) {
+      if (val === "" || val === null || val === undefined) return null;
+      const n = Number(val);
+      return Number.isNaN(n) ? null : n;
+    }
+
+    function getBalanceEvaluation_(records, eventCfg, role, ageGroup, grade) {
+      const rec = records || {};
+      const rightRaw = parseNumericRecord_(rec.balance_right);
+      const leftRaw = parseNumericRecord_(rec.balance_left);
+      const legacyRaw =
+        rightRaw === null && leftRaw === null ? parseNumericRecord_(rec.balance) : null;
+
+      if (rightRaw !== null && leftRaw !== null) {
+        const rightScore = calculateEventScore(rightRaw, eventCfg, role, ageGroup, grade);
+        const leftScore = calculateEventScore(leftRaw, eventCfg, role, ageGroup, grade);
+        const avgRaw = Math.round(((rightRaw + leftRaw) / 2) * 100) / 100;
+        const avgScore = Math.round(((rightScore + leftScore) / 2) * 10) / 10;
+        return { rightRaw, leftRaw, rightScore, leftScore, raw: avgRaw, score: avgScore };
+      }
+
+      if (rightRaw !== null || leftRaw !== null) {
+        const singleRaw = rightRaw !== null ? rightRaw : leftRaw;
+        const singleScore = calculateEventScore(singleRaw, eventCfg, role, ageGroup, grade);
+        return {
+          rightRaw,
+          leftRaw,
+          rightScore: rightRaw !== null ? singleScore : null,
+          leftScore: leftRaw !== null ? singleScore : null,
+          raw: singleRaw,
+          score: singleScore,
+        };
+      }
+
+      if (legacyRaw !== null) {
+        const legacyScore = calculateEventScore(legacyRaw, eventCfg, role, ageGroup, grade);
+        return {
+          rightRaw: null,
+          leftRaw: null,
+          rightScore: null,
+          leftScore: null,
+          raw: legacyRaw,
+          score: legacyScore,
+        };
+      }
+
+      return { rightRaw: null, leftRaw: null, rightScore: null, leftScore: null, raw: null, score: null };
+    }
+
     function getParticipantSummary(person) {
       const records = person.records || {};
       let totalScore = 0;
@@ -1192,6 +1281,15 @@
       const details = {};
 
       for (const ev of state.events) {
+        if (ev.id === "balance") {
+          const bal = getBalanceEvaluation_(records, ev, person.role, person.ageGroup, person.grade);
+          if (bal.score !== null) {
+            totalScore += bal.score;
+            count += 1;
+          }
+          details[ev.id] = bal;
+          continue;
+        }
         const raw = records[ev.id];
         const score = calculateEventScore(raw, ev, person.role, person.ageGroup, person.grade);
         if (score !== null) {
@@ -1213,21 +1311,54 @@
       };
     }
 
+    function buildExportHeaders_() {
+      return [
+        "日付",
+        "名前",
+        "区分",
+        "学年・年齢層",
+        ...state.events.flatMap((ev) =>
+          ev.id === "balance"
+            ? ["バランス右足(秒)", "バランス左足(秒)", "バランス(点)"]
+            : [`${ev.name}(${ev.unit})`, `${ev.name}(点)`]
+        ),
+        "合計点",
+        "平均点",
+      ];
+    }
+
+    function buildExportRowValues_(p) {
+      const sum = getParticipantSummary(p);
+      const roleText = p.role === "adult" ? "大人" : "子ども";
+      const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
+      return [
+        formatDateJapanese(state.testDate || getTodayString()),
+        p.name,
+        roleText,
+        groupText,
+        ...state.events.flatMap((ev) => {
+          const d = sum.details[ev.id];
+          if (ev.id === "balance") {
+            return [
+              d.rightRaw !== null ? d.rightRaw : "",
+              d.leftRaw !== null ? d.leftRaw : "",
+              d.score !== null ? formatScore(d.score) : "",
+            ];
+          }
+          return [d.raw !== null ? d.raw : "", d.score !== null ? formatScore(d.score) : ""];
+        }),
+        formatScore(sum.totalScore),
+        formatScore(sum.avgScore),
+      ];
+    }
+
     function exportCsv() {
       if (state.participants.length === 0) {
         showToast("出力する参加者の記録がありません");
         return;
       }
 
-      const headers = [
-        "日付",
-        "名前",
-        "区分",
-        "学年・年齢層",
-        ...state.events.flatMap((ev) => [`${ev.name}(${ev.unit})`, `${ev.name}(点)`]),
-        "合計点",
-        "平均点",
-      ];
+      const headers = buildExportHeaders_();
 
       const escapeCell = (v) => {
         const s = v === null || v === undefined ? "" : String(v);
@@ -1237,25 +1368,9 @@
         return s;
       };
 
-      const rows = state.participants.map((p) => {
-        const sum = getParticipantSummary(p);
-        const roleText = p.role === "adult" ? "大人" : "子ども";
-        const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
-        return [
-          formatDateJapanese(state.testDate || getTodayString()),
-          p.name,
-          roleText,
-          groupText,
-          ...state.events.flatMap((ev) => {
-            const d = sum.details[ev.id];
-            return [d.raw !== null ? d.raw : "", d.score !== null ? formatScore(d.score) : ""];
-          }),
-          formatScore(sum.totalScore),
-          formatScore(sum.avgScore),
-        ]
-          .map(escapeCell)
-          .join(",");
-      });
+      const rows = state.participants.map((p) =>
+        buildExportRowValues_(p).map(escapeCell).join(",")
+      );
 
       const csv = "\uFEFF" + [headers.map(escapeCell).join(","), ...rows].join("\r\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -1276,33 +1391,8 @@
         return;
       }
 
-      const headers = [
-        "日付",
-        "名前",
-        "区分",
-        "学年・年齢層",
-        ...state.events.flatMap((ev) => [`${ev.name}(${ev.unit})`, `${ev.name}(点)`]),
-        "合計点",
-        "平均点",
-      ];
-
-      const rows = state.participants.map((p) => {
-        const sum = getParticipantSummary(p);
-        const roleText = p.role === "adult" ? "大人" : "子ども";
-        const groupText = p.role === "adult" ? p.ageGroup || "大人" : p.grade || "";
-        return [
-          formatDateJapanese(state.testDate || getTodayString()),
-          p.name,
-          roleText,
-          groupText,
-          ...state.events.flatMap((ev) => {
-            const d = sum.details[ev.id];
-            return [d.raw !== null ? d.raw : "", d.score !== null ? formatScore(d.score) : ""];
-          }),
-          formatScore(sum.totalScore),
-          formatScore(sum.avgScore),
-        ].join("\t");
-      });
+      const headers = buildExportHeaders_();
+      const rows = state.participants.map((p) => buildExportRowValues_(p).join("\t"));
 
       const tsvText = [headers.join("\t"), ...rows].join("\n");
 
@@ -1357,6 +1447,13 @@
           : `<div class="rank-list" style="margin-top:14px;">${state.participants
               .map((p, idx) => {
                 const sum = getParticipantSummary(p);
+                const balDetail = sum.details.balance;
+                const balNote =
+                  balDetail && (balDetail.rightRaw !== null || balDetail.leftRaw !== null)
+                    ? ` ・ バランス［右 ${
+                        balDetail.rightRaw !== null ? `${balDetail.rightRaw}秒` : "未"
+                      } / 左 ${balDetail.leftRaw !== null ? `${balDetail.leftRaw}秒` : "未"}］`
+                    : "";
                 return `<div class="rank-item">
                   <div class="rank-left">
                     <div class="rank-badge">${idx + 1}</div>
@@ -1366,7 +1463,7 @@
                 )}）</div>
                       <div class="section-sub">入力ずみ：${sum.completedCount}/${
                   sum.totalEvents
-                }種目 ・ 平均 ${formatScore(sum.avgScore)}点</div>
+                }種目 ・ 平均 ${formatScore(sum.avgScore)}点${escapeHtml(balNote)}</div>
                     </div>
                   </div>
                   <div style="display:flex; align-items:center; gap:12px;">
