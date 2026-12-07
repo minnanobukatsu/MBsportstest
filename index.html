@@ -972,7 +972,7 @@
   <script type="text/javascript">
     const STORAGE_KEY = "minnano_bukatsu_kids_sportstest_v2";
     const GAS_URL_STORAGE_KEY = "minnano_bukatsu_kids_sportstest_gas_url";
-    // 最新GASウェブアプリURL
+    // 最新GASウェブアプリURL（バランス右足・左足2回記録＆開催日同期対応）
     const DEFAULT_GAS_WEB_APP_URL =
       "https://script.google.com/macros/s/AKfycbzZcwJbifASMqEMFZ-Zah02OxPa3Ol7_eXCgD7Ni1mO0jmQu4QvRz3uwNtMItKi739IYA/exec";
     const CHILD_GRADES = ["年中", "年長", "小1", "小2", "小3", "小4", "小5", "小6"];
@@ -986,11 +986,12 @@
         shortName: "反復横跳び",
         unit: "回",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "20秒間でラインをこえた回数（多いほど高得点！）",
-        childMin1: 8,
-        childMax10: 45,
-        adultMin1: 18,
-        adultMax10: 65,
+        childMin1: 19,
+        childMax10: 46,
+        adultMin1: 26,
+        adultMax10: 60,
       },
       {
         id: "back_extension",
@@ -999,10 +1000,11 @@
         shortName: "上体反らし",
         unit: "cm",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "あごをグッと上げた高さ（大きいほど高得点！）",
-        childMin1: 10,
-        childMax10: 55,
-        adultMin1: 15,
+        childMin1: 18,
+        childMax10: 48,
+        adultMin1: 23,
         adultMax10: 60,
       },
       {
@@ -1012,11 +1014,12 @@
         shortName: "立ち幅跳び",
         unit: "cm",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "両足でジャーンプしたきょり（大きいほど高得点！）",
-        childMin1: 50,
-        childMax10: 180,
-        adultMin1: 90,
-        adultMax10: 240,
+        childMin1: 90,
+        childMax10: 170,
+        adultMin1: 120,
+        adultMax10: 235,
       },
       {
         id: "balance",
@@ -1025,11 +1028,12 @@
         shortName: "バランス",
         unit: "秒",
         direction: "higher",
-        hint: "目を閉じて両手を広げて片足立ち（まず右足→次に左足を測定し、長い方の秒数！）",
-        childMin1: 2,
-        childMax10: 25,
-        adultMin1: 3,
-        adultMax10: 35,
+        criteriaVersion: 3,
+        hint: "目を閉じて両手を広げて片足立ち（①右足・②左足の2回とも記録！左右それぞれの点数の平均がスコアになるよ）",
+        childMin1: 4.0,
+        childMax10: 43.0,
+        adultMin1: 6.0,
+        adultMax10: 74.0,
       },
       {
         id: "court_run",
@@ -1038,6 +1042,7 @@
         shortName: "コート走",
         unit: "秒",
         direction: "lower",
+        criteriaVersion: 3,
         hint: "エンドラインスタート→戻ってEL→FT→戻ってEL→センター→戻ってEL→逆FT→戻ってEL→逆EL→ELゴールのタイム（速いほど高得点！）",
         childMin1: 35.0,
         childMax10: 18.0,
@@ -1051,6 +1056,7 @@
         shortName: "ボール投げ",
         unit: "m",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "エンドラインからステージ側へ2回投げて一番遠い距離（エンドラインを踏んだらミス）",
         childMin1: 1.5,
         childMax10: 18.0,
@@ -1064,6 +1070,7 @@
         shortName: "シュート",
         unit: "本",
         direction: "higher",
+        criteriaVersion: 3,
         hint: "フリースロー10本中に入った本数（届かない人は一歩前など届く距離でOK！）",
         childMin1: 1,
         childMax10: 10,
@@ -1078,46 +1085,47 @@
       const isLower = ev.direction === "lower";
       const roundVal = (n) => Math.round(n * 100) / 100;
 
+      // 全国平均・スポーツ庁新体力テスト得点表をベースに真ん中（5.5点付近）が全国平均になるよう設計
       const gradePresets = {
         shuttle_side: {
-          年中: { min1: 6, max10: 26 },
-          年長: { min1: 8, max10: 32 },
-          小1: { min1: 10, max10: 38 },
-          小2: { min1: 12, max10: 44 },
-          小3: { min1: 14, max10: 49 },
-          小4: { min1: 16, max10: 54 },
-          小5: { min1: 18, max10: 59 },
-          小6: { min1: 20, max10: 64 },
+          年中: { min1: 8, max10: 26 },
+          年長: { min1: 10, max10: 31 },
+          小1: { min1: 13, max10: 37 },
+          小2: { min1: 16, max10: 42 },
+          小3: { min1: 19, max10: 46 },
+          小4: { min1: 22, max10: 50 },
+          小5: { min1: 25, max10: 54 },
+          小6: { min1: 28, max10: 58 },
         },
         back_extension: {
-          年中: { min1: 8, max10: 35 },
-          年長: { min1: 10, max10: 42 },
-          小1: { min1: 12, max10: 48 },
-          小2: { min1: 14, max10: 53 },
-          小3: { min1: 16, max10: 58 },
-          小4: { min1: 18, max10: 63 },
-          小5: { min1: 20, max10: 68 },
-          小6: { min1: 22, max10: 72 },
+          年中: { min1: 10, max10: 32 },
+          年長: { min1: 12, max10: 36 },
+          小1: { min1: 14, max10: 40 },
+          小2: { min1: 16, max10: 44 },
+          小3: { min1: 18, max10: 48 },
+          小4: { min1: 20, max10: 53 },
+          小5: { min1: 22, max10: 58 },
+          小6: { min1: 24, max10: 62 },
         },
         standing_long_jump: {
-          年中: { min1: 45, max10: 125 },
-          年長: { min1: 55, max10: 145 },
-          小1: { min1: 65, max10: 165 },
-          小2: { min1: 75, max10: 185 },
-          小3: { min1: 85, max10: 200 },
-          小4: { min1: 95, max10: 215 },
-          小5: { min1: 105, max10: 230 },
-          小6: { min1: 115, max10: 245 },
+          年中: { min1: 50, max10: 115 },
+          年長: { min1: 60, max10: 130 },
+          小1: { min1: 70, max10: 145 },
+          小2: { min1: 80, max10: 158 },
+          小3: { min1: 90, max10: 170 },
+          小4: { min1: 100, max10: 180 },
+          小5: { min1: 110, max10: 190 },
+          小6: { min1: 118, max10: 200 },
         },
         balance: {
-          年中: { min1: 1, max10: 12 },
-          年長: { min1: 1.5, max10: 15 },
-          小1: { min1: 2, max10: 18 },
-          小2: { min1: 2, max10: 20 },
-          小3: { min1: 3, max10: 22 },
-          小4: { min1: 3, max10: 25 },
-          小5: { min1: 4, max10: 28 },
-          小6: { min1: 4, max10: 30 },
+          年中: { min1: 1.5, max10: 12.0 },
+          年長: { min1: 2.0, max10: 16.0 },
+          小1: { min1: 2.5, max10: 23.0 },
+          小2: { min1: 3.0, max10: 31.0 },
+          小3: { min1: 4.0, max10: 43.0 },
+          小4: { min1: 5.0, max10: 51.0 },
+          小5: { min1: 7.0, max10: 78.0 },
+          小6: { min1: 8.0, max10: 90.0 },
         },
         court_run: {
           年中: { min1: 45.0, max10: 24.0 },
@@ -1189,6 +1197,40 @@
     }
 
     function buildDefaultAgeCriteria(ev) {
+      const agePresets = {
+        shuttle_side: {
+          "20代": { min1: 28, max10: 63 },
+          "30代": { min1: 26, max10: 60 },
+          "40代": { min1: 24, max10: 56 },
+          "50代以上": { min1: 20, max10: 50 },
+        },
+        back_extension: {
+          "20代": { min1: 25, max10: 64 },
+          "30代": { min1: 23, max10: 60 },
+          "40代": { min1: 20, max10: 56 },
+          "50代以上": { min1: 17, max10: 50 },
+        },
+        standing_long_jump: {
+          "20代": { min1: 125, max10: 245 },
+          "30代": { min1: 120, max10: 235 },
+          "40代": { min1: 110, max10: 220 },
+          "50代以上": { min1: 95, max10: 200 },
+        },
+        balance: {
+          "20代": { min1: 7.0, max10: 85.0 },
+          "30代": { min1: 6.0, max10: 74.0 },
+          "40代": { min1: 5.0, max10: 55.0 },
+          "50代以上": { min1: 3.0, max10: 37.0 },
+        },
+      };
+
+      if (agePresets[ev.id]) {
+        return AGE_BRACKETS.reduce((acc, bracket) => {
+          acc[bracket] = { ...agePresets[ev.id][bracket] };
+          return acc;
+        }, {});
+      }
+
       const aMin = Number(ev.adultMin1);
       const aMax = Number(ev.adultMax10);
       const isLower = ev.direction === "lower";
@@ -1217,6 +1259,38 @@
         }
       }
       return result;
+    }
+
+    function mergeEventWithDefaults_(ev, fallbackEv) {
+      const needsUpgrade =
+        fallbackEv.criteriaVersion &&
+        (!ev || !ev.criteriaVersion || Number(ev.criteriaVersion) < Number(fallbackEv.criteriaVersion));
+
+      if (needsUpgrade) {
+        return {
+          ...fallbackEv,
+          gradeCriteria: buildDefaultGradeCriteria(fallbackEv),
+          ageCriteria: buildDefaultAgeCriteria(fallbackEv),
+        };
+      }
+
+      const mergedBase = {
+        ...fallbackEv,
+        ...ev,
+        hint: fallbackEv.hint,
+        criteriaVersion: fallbackEv.criteriaVersion || (ev && ev.criteriaVersion),
+      };
+      return {
+        ...mergedBase,
+        gradeCriteria:
+          ev && ev.gradeCriteria && typeof ev.gradeCriteria === "object"
+            ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
+            : buildDefaultGradeCriteria(mergedBase),
+        ageCriteria:
+          ev && ev.ageCriteria && typeof ev.ageCriteria === "object"
+            ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
+            : buildDefaultAgeCriteria(mergedBase),
+      };
     }
 
     function getTodayString() {
@@ -1275,6 +1349,9 @@
     function createInitialState() {
       return {
         activeTab: "input",
+        isAdminUnlocked: false,
+        adminGrade: "小1",
+        adminBracket: "30代",
         testDate: getTodayString(),
         participants: [],
         selectedParticipantId: "",
@@ -1287,8 +1364,8 @@
         regAgeGroup: "30代",
         events: DEFAULT_EVENTS.map((ev) => ({
           ...ev,
-          gradeCriteria: ev.gradeCriteria || buildDefaultGradeCriteria(ev),
-          ageCriteria: ev.ageCriteria || buildDefaultAgeCriteria(ev),
+          gradeCriteria: buildDefaultGradeCriteria(ev),
+          ageCriteria: buildDefaultAgeCriteria(ev),
         })),
       };
     }
@@ -1303,21 +1380,7 @@
         const base = createInitialState();
         const mergedEvents =
           Array.isArray(parsed.events) && parsed.events.length === DEFAULT_EVENTS.length
-            ? parsed.events.map((ev, idx) => {
-                const fallbackEv = DEFAULT_EVENTS[idx];
-                const mergedBase = { ...fallbackEv, ...ev, hint: fallbackEv.hint };
-                return {
-                  ...mergedBase,
-                  gradeCriteria:
-                    ev.gradeCriteria && typeof ev.gradeCriteria === "object"
-                      ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
-                      : buildDefaultGradeCriteria(mergedBase),
-                  ageCriteria:
-                    ev.ageCriteria && typeof ev.ageCriteria === "object"
-                      ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
-                      : buildDefaultAgeCriteria(mergedBase),
-                };
-              })
+            ? parsed.events.map((ev, idx) => mergeEventWithDefaults_(ev, DEFAULT_EVENTS[idx]))
             : base.events;
 
         return {
@@ -1415,21 +1478,9 @@
           changed = true;
         }
         if (Array.isArray(data.events) && data.events.length === DEFAULT_EVENTS.length) {
-          state.events = data.events.map((ev, idx) => {
-            const fallbackEv = DEFAULT_EVENTS[idx];
-            const mergedBase = { ...fallbackEv, ...ev, hint: fallbackEv.hint };
-            return {
-              ...mergedBase,
-              gradeCriteria:
-                ev.gradeCriteria && typeof ev.gradeCriteria === "object"
-                  ? { ...buildDefaultGradeCriteria(mergedBase), ...ev.gradeCriteria }
-                  : buildDefaultGradeCriteria(mergedBase),
-              ageCriteria:
-                ev.ageCriteria && typeof ev.ageCriteria === "object"
-                  ? { ...buildDefaultAgeCriteria(mergedBase), ...ev.ageCriteria }
-                  : buildDefaultAgeCriteria(mergedBase),
-            };
-          });
+          state.events = data.events.map((ev, idx) =>
+            mergeEventWithDefaults_(ev, DEFAULT_EVENTS[idx])
+          );
           changed = true;
         }
         if (changed) {
@@ -1491,6 +1542,73 @@
       return Math.round(score * 10) / 10;
     }
 
+    function parseNumericRecord_(val) {
+      if (val === "" || val === null || val === undefined) return null;
+      const n = Number(val);
+      return Number.isNaN(n) ? null : n;
+    }
+
+    function getBalanceEvaluation_(records, eventCfg, role, ageGroup, grade) {
+      const rec = records || {};
+      const rightRaw = parseNumericRecord_(rec.balance_right);
+      const leftRaw = parseNumericRecord_(rec.balance_left);
+      const legacyRaw =
+        rightRaw === null && leftRaw === null ? parseNumericRecord_(rec.balance) : null;
+
+      if (rightRaw !== null && leftRaw !== null) {
+        const rightScore = calculateEventScore(rightRaw, eventCfg, role, ageGroup, grade);
+        const leftScore = calculateEventScore(leftRaw, eventCfg, role, ageGroup, grade);
+        const avgRaw = Math.round(((rightRaw + leftRaw) / 2) * 100) / 100;
+        const avgScore = Math.round(((rightScore + leftScore) / 2) * 10) / 10;
+        return {
+          rightRaw,
+          leftRaw,
+          rightScore,
+          leftScore,
+          raw: avgRaw,
+          score: avgScore,
+          status: "both",
+        };
+      }
+
+      if (rightRaw !== null || leftRaw !== null) {
+        const singleRaw = rightRaw !== null ? rightRaw : leftRaw;
+        const singleScore = calculateEventScore(singleRaw, eventCfg, role, ageGroup, grade);
+        return {
+          rightRaw,
+          leftRaw,
+          rightScore: rightRaw !== null ? singleScore : null,
+          leftScore: leftRaw !== null ? singleScore : null,
+          raw: singleRaw,
+          score: singleScore,
+          status: "partial",
+        };
+      }
+
+      if (legacyRaw !== null) {
+        const legacyScore = calculateEventScore(legacyRaw, eventCfg, role, ageGroup, grade);
+        return {
+          rightRaw: null,
+          leftRaw: null,
+          rightScore: null,
+          leftScore: null,
+          raw: legacyRaw,
+          score: legacyScore,
+          status: "legacy",
+        };
+      }
+
+      return {
+        rightRaw: null,
+        leftRaw: null,
+        rightScore: null,
+        leftScore: null,
+        raw: null,
+        score: null,
+        status: "none",
+      };
+    }
+
     function getParticipantSummary(person) {
       const records = person.records || {};
       let totalScore = 0;
@@ -1498,6 +1616,22 @@
       const details = {};
 
       for (const ev of state.events) {
+        if (ev.id === "balance") {
+          const bal = getBalanceEvaluation_(
+            records,
+            ev,
+            person.role,
+            person.ageGroup,
+            person.grade
+          );
+          if (bal.score !== null) {
+            totalScore += bal.score;
+            count += 1;
+          }
+          details[ev.id] = bal;
+          continue;
+        }
+
         const raw = records[ev.id];
         const score = calculateEventScore(
           raw,
@@ -1617,39 +1751,102 @@
 
       const eventPills = state.events
         .map((ev) => {
-          const hasRecord =
-            currentPerson &&
-            currentPerson.records &&
-            currentPerson.records[ev.id] !== undefined &&
-            currentPerson.records[ev.id] !== "";
+          let pillStatusText = "まだ";
+          let pillDoneClass = "no";
+          if (currentPerson && currentPerson.records) {
+            if (ev.id === "balance") {
+              const bal = getBalanceEvaluation_(
+                currentPerson.records,
+                ev,
+                currentPerson.role,
+                currentPerson.ageGroup,
+                currentPerson.grade
+              );
+              if (bal.status === "both" || bal.status === "legacy") {
+                pillStatusText = "★両足済";
+                pillDoneClass = "yes";
+              } else if (bal.status === "partial") {
+                pillStatusText = "片足のみ";
+                pillDoneClass = "no";
+              }
+            } else if (
+              currentPerson.records[ev.id] !== undefined &&
+              currentPerson.records[ev.id] !== ""
+            ) {
+              pillStatusText = "★済";
+              pillDoneClass = "yes";
+            }
+          }
           const isSelected = activeEvent && activeEvent.id === ev.id;
           return `<button type="button" data-select-event="${escapeHtml(
             ev.id
           )}" class="event-pill ${isSelected ? "selected" : ""}">
             <span>${escapeHtml(ev.icon || "🏀")} ${escapeHtml(ev.shortName || ev.name)}</span>
-            <span class="done-dot ${hasRecord ? "yes" : "no"}">${
-            hasRecord ? "★済" : "まだ"
-          }</span>
+            <span class="done-dot ${pillDoneClass}">${pillStatusText}</span>
           </button>`;
         })
         .join("");
 
+      const isBalanceEvent = activeEvent.id === "balance";
       const existingVal =
+        !isBalanceEvent &&
         currentPerson &&
         currentPerson.records &&
         currentPerson.records[activeEvent.id] !== undefined
           ? currentPerson.records[activeEvent.id]
           : "";
 
+      const existingBalRight =
+        isBalanceEvent &&
+        currentPerson &&
+        currentPerson.records &&
+        currentPerson.records.balance_right !== undefined
+          ? currentPerson.records.balance_right
+          : "";
+
+      const existingBalLeft =
+        isBalanceEvent &&
+        currentPerson &&
+        currentPerson.records &&
+        currentPerson.records.balance_left !== undefined
+          ? currentPerson.records.balance_left
+          : "";
+
+      const balanceEval =
+        isBalanceEvent && currentPerson
+          ? getBalanceEvaluation_(
+              currentPerson.records,
+              activeEvent,
+              currentPerson.role,
+              currentPerson.ageGroup,
+              currentPerson.grade
+            )
+          : null;
+
       const previewScore = currentPerson
-        ? calculateEventScore(
-            existingVal,
-            activeEvent,
-            currentPerson.role,
-            currentPerson.ageGroup,
-            currentPerson.grade
-          )
+        ? isBalanceEvent
+          ? balanceEval.score
+          : calculateEventScore(
+              existingVal,
+              activeEvent,
+              currentPerson.role,
+              currentPerson.ageGroup,
+              currentPerson.grade
+            )
         : null;
+
+      const balanceBreakdownText =
+        isBalanceEvent && balanceEval
+          ? `右足: ${
+              balanceEval.rightRaw !== null
+                ? `${balanceEval.rightRaw}秒（${formatScore(balanceEval.rightScore)}点）`
+                : "未入力"
+            } ／ 左足: ${
+              balanceEval.leftRaw !== null
+                ? `${balanceEval.leftRaw}秒（${formatScore(balanceEval.leftScore)}点）`
+                : "未入力"
+            }`
+          : "";
 
       return `
         <div class="section-gap">
@@ -1735,33 +1932,67 @@
                           activeEvent.name
                         )}（たんい：${escapeHtml(activeEvent.unit)}）</div>
                         <div class="section-sub">${escapeHtml(activeEvent.hint)}</div>
+                        ${
+                          isBalanceEvent
+                            ? `<div id="liveBalanceBreakdown" style="margin-top:6px; font-size:12px; font-weight:900; color:#1b773c;">🦵 ${escapeHtml(
+                                balanceBreakdownText
+                              )}</div>`
+                            : ""
+                        }
                       </div>
                       <div style="text-align:right;">
                         <div class="mini-stat-label">⭐ ゲットした てんすう（1〜10点）</div>
-                        <div class="score-big">${
+                        <div id="livePreviewScoreText" class="score-big">${
                           previewScore !== null ? `${formatScore(previewScore)} 点` : "— 点"
                         }</div>
                       </div>
                     </div>
 
-                    <div class="grid-2" style="align-items:end;">
-                      <div>
-                        <label for="recordValueInput" class="field-label">✏️ きろく（${escapeHtml(
-                          activeEvent.unit
-                        )}）を いれよう！</label>
-                        <input id="recordValueInput" type="number" step="any" inputmode="decimal" class="input-control" value="${escapeHtml(
-                          existingVal
-                        )}" placeholder="すうじを タップして入力" />
-                      </div>
-                      <div style="display:flex; gap:10px;">
-                        <button type="button" id="saveRecordBtn" class="btn btn-primary" style="flex:1;">
-                          🎉 きろくを ほぞんする！
-                        </button>
-                        <button type="button" id="clearRecordBtn" class="btn btn-secondary">
-                          けす
-                        </button>
-                      </div>
-                    </div>
+                    ${
+                      isBalanceEvent
+                        ? `<div class="grid-2" style="align-items:end;">
+                            <div class="grid-2" style="gap:10px;">
+                              <div>
+                                <label for="recordBalanceRightInput" class="field-label">🦵 ① 右足のきろく（秒）</label>
+                                <input id="recordBalanceRightInput" type="number" step="any" inputmode="decimal" class="input-control" value="${escapeHtml(
+                                  existingBalRight
+                                )}" placeholder="右足の秒数" />
+                              </div>
+                              <div>
+                                <label for="recordBalanceLeftInput" class="field-label">🦵 ② 左足のきろく（秒）</label>
+                                <input id="recordBalanceLeftInput" type="number" step="any" inputmode="decimal" class="input-control" value="${escapeHtml(
+                                  existingBalLeft
+                                )}" placeholder="左足の秒数" />
+                              </div>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                              <button type="button" id="saveRecordBtn" class="btn btn-primary" style="flex:1;">
+                                🎉 右足・左足を ほぞんする！
+                              </button>
+                              <button type="button" id="clearRecordBtn" class="btn btn-secondary">
+                                けす
+                              </button>
+                            </div>
+                          </div>`
+                        : `<div class="grid-2" style="align-items:end;">
+                            <div>
+                              <label for="recordValueInput" class="field-label">✏️ きろく（${escapeHtml(
+                                activeEvent.unit
+                              )}）を いれよう！</label>
+                              <input id="recordValueInput" type="number" step="any" inputmode="decimal" class="input-control" value="${escapeHtml(
+                                existingVal
+                              )}" placeholder="すうじを タップして入力" />
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                              <button type="button" id="saveRecordBtn" class="btn btn-primary" style="flex:1;">
+                                🎉 きろくを ほぞんする！
+                              </button>
+                              <button type="button" id="clearRecordBtn" class="btn btn-secondary">
+                                けす
+                              </button>
+                            </div>
+                          </div>`
+                    }
                   </div>`
             }
           </section>
@@ -1898,13 +2129,130 @@
         });
       });
 
+      const liveScoreEl = document.getElementById("livePreviewScoreText");
+      const liveBalBreakdownEl = document.getElementById("liveBalanceBreakdown");
+      const singleRecordInput = document.getElementById("recordValueInput");
+      const balRightInput = document.getElementById("recordBalanceRightInput");
+      const balLeftInput = document.getElementById("recordBalanceLeftInput");
+
+      if (singleRecordInput && liveScoreEl) {
+        singleRecordInput.addEventListener("input", () => {
+          const person = getSelectedParticipant();
+          const ev = getActiveEvent();
+          if (!person || !ev) return;
+          const sc = calculateEventScore(
+            singleRecordInput.value,
+            ev,
+            person.role,
+            person.ageGroup,
+            person.grade
+          );
+          liveScoreEl.textContent = sc !== null ? `${formatScore(sc)} 点` : "— 点";
+        });
+      }
+
+      const updateLiveBalancePreview = () => {
+        const person = getSelectedParticipant();
+        const ev = getActiveEvent();
+        if (!person || !ev || ev.id !== "balance") return;
+        const tempRecords = {
+          balance_right: balRightInput ? balRightInput.value : "",
+          balance_left: balLeftInput ? balLeftInput.value : "",
+        };
+        const bal = getBalanceEvaluation_(
+          tempRecords,
+          ev,
+          person.role,
+          person.ageGroup,
+          person.grade
+        );
+        if (liveScoreEl) {
+          liveScoreEl.textContent = bal.score !== null ? `${formatScore(bal.score)} 点` : "— 点";
+        }
+        if (liveBalBreakdownEl) {
+          const rTxt =
+            bal.rightRaw !== null
+              ? `${bal.rightRaw}秒（${formatScore(bal.rightScore)}点）`
+              : "未入力";
+          const lTxt =
+            bal.leftRaw !== null
+              ? `${bal.leftRaw}秒（${formatScore(bal.leftScore)}点）`
+              : "未入力";
+          liveBalBreakdownEl.textContent = `🦵 右足: ${rTxt} ／ 左足: ${lTxt}`;
+        }
+      };
+
+      if (balRightInput) balRightInput.addEventListener("input", updateLiveBalancePreview);
+      if (balLeftInput) balLeftInput.addEventListener("input", updateLiveBalancePreview);
+
       const saveBtn = document.getElementById("saveRecordBtn");
       if (saveBtn) {
         saveBtn.addEventListener("click", () => {
           const person = getSelectedParticipant();
           const ev = getActiveEvent();
+          if (!person || !ev) return;
+
+          if (ev.id === "balance") {
+            const rStr = balRightInput ? String(balRightInput.value || "").trim() : "";
+            const lStr = balLeftInput ? String(balLeftInput.value || "").trim() : "";
+            const rNum = rStr === "" ? null : Number(rStr);
+            const lNum = lStr === "" ? null : Number(lStr);
+
+            if ((rNum === null || Number.isNaN(rNum)) && (lNum === null || Number.isNaN(lNum))) {
+              showToast("右足と左足の 秒数を いれてから ほぞんしてね！");
+              return;
+            }
+            if ((rNum !== null && Number.isNaN(rNum)) || (lNum !== null && Number.isNaN(lNum))) {
+              showToast("正しい すうじを いれてね！");
+              return;
+            }
+
+            person.records = person.records || {};
+            if (rNum !== null) {
+              person.records.balance_right = rNum;
+            } else {
+              delete person.records.balance_right;
+            }
+            if (lNum !== null) {
+              person.records.balance_left = lNum;
+            } else {
+              delete person.records.balance_left;
+            }
+
+            if (rNum !== null && lNum !== null) {
+              person.records.balance = Math.round(((rNum + lNum) / 2) * 100) / 100;
+            } else {
+              person.records.balance = rNum !== null ? rNum : lNum;
+            }
+
+            const bal = getBalanceEvaluation_(
+              person.records,
+              ev,
+              person.role,
+              person.ageGroup,
+              person.grade
+            );
+            render();
+            postToGas_({
+              action: "upsertParticipant",
+              testDate: state.testDate || getTodayString(),
+              participant: person,
+            });
+
+            if (rNum !== null && lNum !== null) {
+              showToast(
+                `バランス：右 ${rNum}秒・左 ${lNum}秒（${formatScore(bal.score)}点）を ほぞんしたよ！`
+              );
+            } else {
+              const savedSide = rNum !== null ? `右足 ${rNum}秒` : `左足 ${lNum}秒`;
+              const missingSide = rNum !== null ? "左足" : "右足";
+              showToast(`${savedSide}を ほぞんしたよ！つづけて ${missingSide}も いれてね✨`);
+            }
+            return;
+          }
+
           const inputEl = document.getElementById("recordValueInput");
-          if (!person || !ev || !inputEl) return;
+          if (!inputEl) return;
 
           const trimmed = String(inputEl.value || "").trim();
           const num = Number(trimmed);
@@ -1939,8 +2287,14 @@
           const ev = getActiveEvent();
           if (!person || !ev) return;
 
-          if (person.records && Object.prototype.hasOwnProperty.call(person.records, ev.id)) {
-            delete person.records[ev.id];
+          if (person.records) {
+            if (ev.id === "balance") {
+              delete person.records.balance_right;
+              delete person.records.balance_left;
+              delete person.records.balance;
+            } else if (Object.prototype.hasOwnProperty.call(person.records, ev.id)) {
+              delete person.records[ev.id];
+            }
           }
           render();
           postToGas_({
@@ -1976,8 +2330,27 @@
       );
       const validValues = [];
       const validScores = [];
+      const validRights = [];
+      const validLefts = [];
 
       for (const p of targetPeople) {
+        if (eventCfg.id === "balance") {
+          const bal = getBalanceEvaluation_(
+            p.records,
+            eventCfg,
+            p.role,
+            p.ageGroup,
+            p.grade
+          );
+          if (bal.score !== null && bal.raw !== null) {
+            validValues.push(bal.raw);
+            validScores.push(bal.score);
+            if (bal.rightRaw !== null) validRights.push(bal.rightRaw);
+            if (bal.leftRaw !== null) validLefts.push(bal.leftRaw);
+          }
+          continue;
+        }
+
         const raw = p.records ? p.records[eventCfg.id] : undefined;
         if (raw !== undefined && raw !== "" && !Number.isNaN(Number(raw))) {
           const num = Number(raw);
@@ -1996,16 +2369,26 @@
       }
 
       if (validValues.length === 0) {
-        return { count: 0, avgRaw: null, avgScore: null };
+        return { count: 0, avgRaw: null, avgScore: null, avgRightRaw: null, avgLeftRaw: null };
       }
 
       const sumRaw = validValues.reduce((a, b) => a + b, 0);
       const sumScore = validScores.reduce((a, b) => a + b, 0);
+      const avgRightRaw =
+        validRights.length > 0
+          ? Math.round((validRights.reduce((a, b) => a + b, 0) / validRights.length) * 100) / 100
+          : null;
+      const avgLeftRaw =
+        validLefts.length > 0
+          ? Math.round((validLefts.reduce((a, b) => a + b, 0) / validLefts.length) * 100) / 100
+          : null;
 
       return {
         count: validValues.length,
         avgRaw: Math.round((sumRaw / validValues.length) * 100) / 100,
         avgScore: Math.round((sumScore / validScores.length) * 10) / 10,
+        avgRightRaw,
+        avgLeftRaw,
       };
     }
 
@@ -2054,6 +2437,24 @@
 
         const entries = state.participants
           .map((p) => {
+            if (currentEv.id === "balance") {
+              const bal = getBalanceEvaluation_(
+                p.records,
+                currentEv,
+                p.role,
+                p.ageGroup,
+                p.grade
+              );
+              if (bal.score === null || bal.raw === null) return null;
+              return {
+                person: p,
+                raw: bal.raw,
+                score: bal.score,
+                rightRaw: bal.rightRaw,
+                leftRaw: bal.leftRaw,
+              };
+            }
+
             const raw = p.records ? p.records[currentEv.id] : undefined;
             if (raw === undefined || raw === "" || Number.isNaN(Number(raw))) {
               return null;
@@ -2073,6 +2474,9 @@
             if (currentEv.direction === "lower") {
               return a.raw - b.raw;
             }
+            if (b.score !== a.score && currentEv.id === "balance") {
+              return b.score - a.score;
+            }
             return b.raw - a.raw;
           });
 
@@ -2085,6 +2489,16 @@
                 .map((item, idx) => {
                   const rank = idx + 1;
                   const topClass = rank <= 3 ? `top-${rank}` : "";
+                  const mainRecordLabel =
+                    currentEv.id === "balance"
+                      ? `平均 ${item.raw}${escapeHtml(currentEv.unit)}`
+                      : `${item.raw}${escapeHtml(currentEv.unit)}`;
+                  const subRecordLabel =
+                    currentEv.id === "balance"
+                      ? `右 ${item.rightRaw !== null ? `${item.rightRaw}秒` : "—"} / 左 ${
+                          item.leftRaw !== null ? `${item.leftRaw}秒` : "—"
+                        } ・ ⭐ ${formatScore(item.score)}点`
+                      : `⭐ スコア ${formatScore(item.score)} 点`;
                   return `<div class="rank-item ${topClass}">
                     <div class="rank-left">
                       <div class="rank-badge">${rankCrown(rank)}</div>
@@ -2098,12 +2512,8 @@
                       </div>
                     </div>
                     <div class="rank-score">
-                      <div class="rank-score-main">${item.raw}${escapeHtml(
-                    currentEv.unit
-                  )}</div>
-                      <div class="rank-score-sub">⭐ スコア ${formatScore(
-                        item.score
-                      )} 点</div>
+                      <div class="rank-score-main">${mainRecordLabel}</div>
+                      <div class="rank-score-sub">${subRecordLabel}</div>
                     </div>
                   </div>`;
                 })
@@ -2126,17 +2536,29 @@
                 }</div>
               </div>
               <div class="mini-stat-card">
-                <div class="mini-stat-label">👦 こども平均</div>
+                <div class="mini-stat-label">${
+                  currentEv.id === "balance" ? "🦵 右足の平均" : "👦 こども平均"
+                }</div>
                 <div class="mini-stat-val">${
-                  childStats.avgRaw !== null
+                  currentEv.id === "balance"
+                    ? allStats.avgRightRaw !== null
+                      ? `${allStats.avgRightRaw}秒`
+                      : "—"
+                    : childStats.avgRaw !== null
                     ? `${childStats.avgRaw}${escapeHtml(currentEv.unit)}`
                     : "—"
                 }</div>
               </div>
               <div class="mini-stat-card">
-                <div class="mini-stat-label">💪 おとな平均</div>
+                <div class="mini-stat-label">${
+                  currentEv.id === "balance" ? "🦵 左足の平均" : "💪 おとな平均"
+                }</div>
                 <div class="mini-stat-val">${
-                  adultStats.avgRaw !== null
+                  currentEv.id === "balance"
+                    ? allStats.avgLeftRaw !== null
+                      ? `${allStats.avgLeftRaw}秒`
+                      : "—"
+                    : adultStats.avgRaw !== null
                     ? `${adultStats.avgRaw}${escapeHtml(currentEv.unit)}`
                     : "—"
                 }</div>
@@ -2234,6 +2656,12 @@
       const eventAverageCards = state.events
         .map((ev) => {
           const st = getEventStats(ev, null);
+          const extraBalanceAvg =
+            ev.id === "balance" && (st.avgRightRaw !== null || st.avgLeftRaw !== null)
+              ? `［右 ${st.avgRightRaw !== null ? `${st.avgRightRaw}秒` : "—"} / 左 ${
+                  st.avgLeftRaw !== null ? `${st.avgLeftRaw}秒` : "—"
+                }］`
+              : "";
           return `<div class="event-summary-card">
             <div class="event-summary-top">
               <span class="event-summary-name">${escapeHtml(ev.icon || "🏀")} ${escapeHtml(
@@ -2246,7 +2674,7 @@
             <div class="section-sub">
               みんなの平均記録：<strong>${
                 st.avgRaw !== null ? `${st.avgRaw}${escapeHtml(ev.unit)}` : "—"
-              }</strong>（${st.count}人チャレンジ！）
+              }</strong>${escapeHtml(extraBalanceAvg)}（${st.count}人チャレンジ！）
             </div>
           </div>`;
         })
@@ -2303,6 +2731,18 @@
 
       for (const ev of state.events) {
         const d = sum.details[ev.id];
+        if (ev.id === "balance") {
+          if (d && (d.rightRaw !== null || d.leftRaw !== null)) {
+            const rTxt = d.rightRaw !== null ? `${d.rightRaw}秒` : "未入力";
+            const lTxt = d.leftRaw !== null ? `${d.leftRaw}秒` : "未入力";
+            lines.push(`・${ev.name}: 右足 ${rTxt} / 左足 ${lTxt}（${formatScore(d.score)}点）`);
+          } else if (d && d.raw !== null) {
+            lines.push(`・${ev.name}: ${d.raw}${ev.unit}（${formatScore(d.score)}点）`);
+          } else {
+            lines.push(`・${ev.name}: 未入力`);
+          }
+          continue;
+        }
         if (d && d.raw !== null) {
           lines.push(`・${ev.name}: ${d.raw}${ev.unit}（${formatScore(d.score)}点）`);
         } else {
@@ -2346,6 +2786,36 @@
       const detailRows = state.events
         .map((ev) => {
           const d = sum.details[ev.id];
+          if (ev.id === "balance") {
+            const hasLR = d.rightRaw !== null || d.leftRaw !== null;
+            const mainTxt = hasLR
+              ? `右 ${d.rightRaw !== null ? `${d.rightRaw}秒` : "未入力"} / 左 ${
+                  d.leftRaw !== null ? `${d.leftRaw}秒` : "未入力"
+                }`
+              : d.raw !== null
+              ? `${d.raw}秒`
+              : "未入力";
+            const subTxt =
+              d.score !== null
+                ? `${
+                    d.rightScore !== null && d.leftScore !== null
+                      ? `右${formatScore(d.rightScore)}点・左${formatScore(d.leftScore)}点 → `
+                      : ""
+                  }スコア ${formatScore(d.score)} 点`
+                : "— 点";
+            return `
+              <div class="rank-item">
+                <div>
+                  <div style="font-weight:900; font-size:14px;">${escapeHtml(ev.icon || "🏀")} ${escapeHtml(ev.name)}</div>
+                  <div class="section-sub">${escapeHtml(ev.hint)}</div>
+                </div>
+                <div class="rank-score">
+                  <div class="rank-score-main">${escapeHtml(mainTxt)}</div>
+                  <div class="rank-score-sub">${escapeHtml(subTxt)}</div>
+                </div>
+              </div>
+            `;
+          }
           return `
             <div class="rank-item">
               <div>
